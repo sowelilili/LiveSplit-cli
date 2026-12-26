@@ -37,6 +37,12 @@ public abstract class Window
     public virtual void OnMouse(MouseInput mouse) { }
     public virtual void OnPaste(string text) { }
     public virtual bool HasFrame => true;
+
+    /// <summary>Gets some air around the title and the keys if the look and the screen allow it.</summary>
+    public virtual bool Airy => true;
+
+    /// <summary>The content begins with a free line of its own.</summary>
+    public virtual bool BeginsFree => false;
     /// <summary>Shown in the bottom border.</summary>
     public virtual string Hint => "";
     public void Close() => Closed = true;
@@ -183,10 +189,11 @@ public sealed class App : IUiHost, IDisposable
         {
             canvas.HideCursor();
             Rectangle bounds = Arrange(window, ScreenSize);
-            window.Bounds = window.HasFrame ? Rectangle.Inflate(bounds, -1, -1) : bounds;
+            (int top, int bottom) = Edges(window, ScreenSize);
+            window.Bounds = window.HasFrame ? new Rectangle(bounds.X + 1, bounds.Y + top, bounds.Width - 2, Math.Max(0, bounds.Height - top - bottom)) : bounds;
             if (window.Dims)
             {
-                canvas.Dim(0.55);
+                canvas.Dim(0.55, Theme.Current.Backdrop);
             }
 
             Canvas frame = canvas.View(bounds.X, bounds.Y, bounds.Width, bounds.Height);
@@ -194,14 +201,26 @@ public sealed class App : IUiHost, IDisposable
             if (window.HasFrame)
             {
                 bool active = window == windows[^1];
-                frame.Box(0, 0, bounds.Width, bounds.Height, active ? Theme.Accent : Theme.Border, Theme.Panel);
+                if (Theme.Current.Frameless)
+                {
+                    CutCorners(frame);
+                }
+                else
+                {
+                    frame.Box(0, 0, bounds.Width, bounds.Height, active ? Theme.Accent : Theme.Border, Theme.Panel);
+                }
+
                 if (window.Title.Length > 0)
                 {
                     string title = TextWidth.Fit(window.Title, bounds.Width - 6);
-                    frame.Text(2, 0, " " + title + " ", active ? Theme.Text : Theme.Muted, Theme.Panel, Style.Bold);
+                    frame.Text(2, top > 1 ? 1 : 0, " " + title + " ", !active ? Theme.Muted : Theme.Current.Frameless ? Theme.Accent : Theme.Text, Theme.Panel, Style.Bold);
                 }
 
-                if (window.Hint.Length > 0)
+                if (window.Hint.Length > 0 && Theme.Current.Frameless)
+                {
+                    Look.Hints(frame, bounds.Width - 3, bounds.Height - (bottom > 1 ? 2 : 1), bounds.Width - 6, window.Hint);
+                }
+                else if (window.Hint.Length > 0)
                 {
                     string hint = TextWidth.Fit(window.Hint, bounds.Width - 6);
                     frame.Text(bounds.Width - TextWidth.Measure(hint) - 4, bounds.Height - 1, " " + hint + " ", Theme.Muted, Theme.Panel);
@@ -215,11 +234,27 @@ public sealed class App : IUiHost, IDisposable
         return canvas;
     }
 
+    /// <summary>A surface that only differs from what's below by its tone.</summary>
+    private static void CutCorners(Canvas c)
+    {
+        // The windows were cleared before, so what was below is gone. The backdrop is close enough for a quarter of a cell.
+        Rgb below = Theme.Current.Backdrop ?? Rgb.TerminalBackground;
+        foreach ((int x, int y, string glyph) in new[] { (0, 0, "▟"), (c.Width - 1, 0, "▙"), (0, c.Height - 1, "▜"), (c.Width - 1, c.Height - 1, "▛") })
+        {
+            c.Set(x, y, glyph, Theme.Panel, below);
+        }
+    }
+
+    /// <summary>How many rows at the top and bottom don't belong to the content.</summary>
+    private static (int top, int bottom) Edges(Window window, Size screen)
+        => !window.HasFrame ? (0, 0) : Theme.Current.Frameless && window.Airy && screen.Height >= 30 ? (window.Title.Length == 0 ? 1 : window.BeginsFree ? 2 : 3, window.Hint.Length > 0 ? 3 : 1) : (1, 1);
+
     private static Rectangle Arrange(Window window, Size screen)
     {
         int frame = window.HasFrame ? 2 : 0;
-        Size size = window.Measure(new Size(screen.Width - frame, screen.Height - frame));
-        int w = Math.Min(screen.Width, size.Width + frame), h = Math.Min(screen.Height, size.Height + frame);
+        (int top, int bottom) = Edges(window, screen);
+        Size size = window.Measure(new Size(screen.Width - frame, screen.Height - top - bottom));
+        int w = Math.Min(screen.Width, size.Width + frame), h = Math.Min(screen.Height, size.Height + top + bottom);
         return window.Placement switch
         {
             Placement.Full => new Rectangle(0, 0, screen.Width, screen.Height),
@@ -430,7 +465,16 @@ public sealed class App : IUiHost, IDisposable
         return form.DialogResult;
     }
 
-    public void Show(Form form) => Post(() => ShowDialog(form));
+    /// <summary>Windows that shouldn't open, as someone else shows what's in them.</summary>
+    public Func<Form, bool> Embeds { get; set; }
+
+    public void Show(Form form) => Post(() =>
+    {
+        if (Embeds?.Invoke(form) != true)
+        {
+            ShowDialog(form);
+        }
+    });
     public void Close(Form form) => windows.OfType<FormWindow>().FirstOrDefault(x => x.Tag == form)?.Close();
     public void CopyText(string text)
     {

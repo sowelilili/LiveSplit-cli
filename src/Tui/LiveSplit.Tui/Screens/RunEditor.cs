@@ -153,7 +153,7 @@ public sealed class RunEditor : Window
             c.Text(TimeX(i), 0, timeWidth - 1, times[i].name, Align.Right, Theme.Muted);
         }
 
-        c.HLine(0, 1, c.Width - 1, Theme.Border);
+        Look.Rule(c, 0, 1, c.Width - 1);
         int visible = c.Height - 3;
         row = Math.Clamp(row, 0, Run.Count - 1);
         column = Math.Clamp(column, 0, times.Count + 1);
@@ -196,7 +196,7 @@ public sealed class RunEditor : Window
             Cell(1, 5 + iconWidth, nameWidth - 1, segment.Name.Length > 0 ? segment.Name : "(unnamed)", Align.Left, segment.Name.Length > 0 ? Theme.Text : Theme.Faint);
             for (int i = first; i < first + fitting; i++)
             {
-                Cell(i + 2, TimeX(i), timeWidth - 1, times[i].get(index) is { } t ? format.Format(t) : "", Align.Right, times[i].name == "Best Segment" ? Theme.Gold : new Rgb(190, 196, 212));
+                Cell(i + 2, TimeX(i), timeWidth - 1, times[i].get(index) is { } t ? format.Format(t) : "", Align.Right, times[i].name == "Best Segment" ? Theme.Gold : Theme.Soft);
             }
         }
 
@@ -226,7 +226,7 @@ public sealed class RunEditor : Window
         attemptCursor = Math.Clamp(attemptCursor, 0, list.Count - 1);
         attempts.Follow(attemptCursor, visible, list.Count);
         c.Text(2, 0, completedOnly ? $"Finished ({list.Count})" : $"Attempts ({list.Count})", attemptsFocused ? Theme.Accent : Theme.Muted, null, Style.Bold);
-        c.HLine(0, 1, left - 1, Theme.Border);
+        Look.Rule(c, 0, 1, left - 1);
         for (int j = 0; j < visible && j + attempts.Offset < list.Count; j++)
         {
             Attempt a = list[j + attempts.Offset];
@@ -256,14 +256,14 @@ public sealed class RunEditor : Window
             c.Text(x + nameWidth + (i * cell), 0, cell - 1, names[i], Align.Right, Theme.Muted);
         }
 
-        c.HLine(x, 1, width, Theme.Border);
+        Look.Rule(c, x, 1, width);
         row = Math.Clamp(row, 0, Run.Count - 1);
         rows.Follow(row, visible, Run.Count);
         for (int j = 0; j < visible && j + rows.Offset < Run.Count; j++)
         {
             int index = j + rows.Offset, y = j + 2;
             bool on = index == row && !attemptsFocused;
-            c.Text(x, y, TextWidth.Fit(Run[index].Name, nameWidth - 1), on ? Theme.Text : new Rgb(190, 196, 212), null, on ? Style.Bold : 0);
+            c.Text(x, y, TextWidth.Fit(Run[index].Name, nameWidth - 1), on ? Theme.Text : Theme.Soft, null, on ? Style.Bold : 0);
             for (int i = 0; i < 3; i++)
             {
                 TimeSpan? value = (i == 0 ? splits : i == 1 ? segments : diffs)[index];

@@ -29,9 +29,9 @@ public sealed class LayoutView
         public void Invalidate(float x, float y, float width, float height) { }
     }
 
-    private static readonly NoInvalidator Ignore = new();
+    internal static readonly IInvalidator Ignore = new NoInvalidator();
 
-    private sealed record Block(ILayoutComponent Component, int Rows, int MinRows, Action<Canvas> Draw)
+    internal sealed record Block(ILayoutComponent Component, int Rows, int MinRows, Action<Canvas> Draw)
     {
         public int Columns { get; init; }
     }
@@ -143,7 +143,7 @@ public sealed class LayoutView
         => [.. layout.LayoutComponents.Select(x => CreateBlock(x, state, columns, layout.Mode)).Where(x => x != null)];
 
     /// <summary>Lets the component do its work, and returns what it drew.</summary>
-    private static RasterSink Run(IComponent component, LiveSplitState state, int columns, int rows, LayoutMode mode = LayoutMode.Vertical)
+    internal static RasterSink Run(IComponent component, LiveSplitState state, int columns, int rows, LayoutMode mode = LayoutMode.Vertical)
     {
         float width = columns * Unit;
         component.Update(Ignore, state, width, component.VerticalHeight, mode);
@@ -163,7 +163,7 @@ public sealed class LayoutView
     private static Color ColorOf(SimpleLabel label) => label.Brush.ColorAt(0, 0.4f);
 
     /// <summary>The longest variant of a text that fits, the way SimpleLabel chooses it.</summary>
-    private static string TextOf(SimpleLabel label, int columns)
+    internal static string TextOf(SimpleLabel label, int columns)
     {
         string text = label.Text ?? "";
         if (TextWidth.Measure(text) <= columns)
@@ -174,7 +174,7 @@ public sealed class LayoutView
         return label.AlternateText?.OrderByDescending(x => x.Length).FirstOrDefault(x => TextWidth.Measure(x) <= columns) ?? TextWidth.Fit(label.AlternateText?.MinBy(x => x.Length) ?? text, columns);
     }
 
-    private static Block CreateBlock(ILayoutComponent layoutComponent, LiveSplitState state, int columns, LayoutMode mode)
+    internal static Block CreateBlock(ILayoutComponent layoutComponent, LiveSplitState state, int columns, LayoutMode mode)
     {
         IComponent component = layoutComponent.Component;
         try

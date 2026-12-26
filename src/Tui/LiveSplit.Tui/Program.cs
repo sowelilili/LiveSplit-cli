@@ -28,6 +28,7 @@ public static class Program
               --config <folder>    Where settings are kept. By default ~/.config/LiveSplit.
               --insights           Show the insights next to the timer.
               --no-status          Hide the status line at the bottom.
+              --theme <name>       native or classic. By default, the one chosen last.
               --screenshot <file>  Save a picture of the timer and exit.
               --size <WxH>         Columns and rows for --screenshot.
           -h, --help               Show this help.
@@ -38,6 +39,7 @@ public static class Program
         string splits = null, layout = null, screenshot = null;
         string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "LiveSplit");
         bool insights = false, status = true;
+        bool? native = null;
         var size = new System.Drawing.Size(80, 32);
 
         for (int i = 0; i < args.Length; i++)
@@ -55,6 +57,14 @@ public static class Program
                     case "--config": config = Path.GetFullPath(Next()); break;
                     case "--insights": insights = true; break;
                     case "--no-status": status = false; break;
+                    case "--theme":
+                        native = Next().ToLowerInvariant() switch
+                        {
+                            "native" => true,
+                            "classic" => false,
+                            var other => throw new ArgumentException($"There is no theme called {other}, only native and classic.")
+                        };
+                        break;
                     case "--screenshot": screenshot = Path.GetFullPath(Next()); break;
                     case "--size":
                         int[] parts = [.. Next().Split('x').Select(int.Parse)];
@@ -101,15 +111,25 @@ public static class Program
         {
             using var session = new Session(app, config, splits, layout, offline: true);
             app.ScreenSize = size;
-            app.Main = new TimerScreen(session) { ShowInsights = insights, ShowStatus = status };
+            var screen = new TimerScreen(session) { ShowInsights = insights, ShowStatus = status };
+            app.Main = screen;
+            if ((native ?? TuiSettings.Load(config).Native) && !screen.UseTheme(true, out string problem))
+            {
+                Console.Error.WriteLine(problem);
+            }
+
+            // Everything that moves should have arrived.
+            screen.Native?.SetStep(1);
+            app.Compose();
+            app.Compose();
             ScreenshotRenderer.Render(app.Compose()).Save(screenshot);
             return 0;
         }
 
-        return RunInteractive(app, config, splits, layout, insights, status);
+        return RunInteractive(app, config, splits, layout, insights, status, native);
     }
 
-    private static int RunInteractive(App app, string config, string splits, string layout, bool insights, bool status)
+    private static int RunInteractive(App app, string config, string splits, string layout, bool insights, bool status, bool? native)
     {
         app.Attach();
         Exception crash = null;
@@ -118,8 +138,20 @@ public static class Program
             using var session = new Session(app, config, splits, layout);
             var screen = new TimerScreen(session) { ShowInsights = insights, ShowStatus = status };
             app.Main = screen;
+            if ((native ?? TuiSettings.Load(config).Native) && !screen.UseTheme(true, out string problem))
+            {
+                app.Toast(problem, Theme.Warning);
+            }
+
             session.TakeScreenshot = () =>
             {
+                if (screen.Native != null)
+                {
+                    var all = new Canvas(app.ScreenSize.Width, app.ScreenSize.Height);
+                    screen.DrawNative(all, null);
+                    return ScreenshotRenderer.Render(all);
+                }
+
                 System.Drawing.Rectangle area = screen.LayoutArea(app.ScreenSize);
                 var canvas = new Canvas(area.Width, area.Height);
                 new LayoutView().Draw(canvas, session.Layout, session.State);
@@ -127,7 +159,11 @@ public static class Program
             };
 
             // Smooth while time is running, and next to no work otherwise.
-            app.FrameInterval = () => session.State.CurrentPhase == TimerPhase.Running ? 1000.0 / Math.Clamp(session.Settings.RefreshRate, 5, 240) : 100;
+            app.FrameInterval = () =>
+            {
+                double interval = session.State.CurrentPhase == TimerPhase.Running ? 1000.0 / Math.Clamp(session.Settings.RefreshRate, 5, 240) : 100;
+                return screen.Native?.Moving == true ? Math.Min(interval, 16) : interval;
+            };
             app.Tick = () =>
             {
                 Form.ActiveForm = app.Focused ? session.State.Form : null;

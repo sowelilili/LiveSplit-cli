@@ -72,6 +72,15 @@ public static class ScreenshotRenderer
     private static Func<int, int, float> Coverage(string glyph, bool bold)
     {
         char c = glyph[0];
+        if (glyph.Length == 2 && char.ConvertToUtf32(glyph, 0) is >= 0x1FB00 and <= 0x1FB3B and int sextant)
+        {
+            // Six dots, row by row. The ones that existed before Unicode 13 are left out.
+            int bits = sextant - 0x1FB00 + 1;
+            bits += bits >= 21 ? 1 : 0;
+            bits += bits >= 42 ? 1 : 0;
+            return (i, j) => ((bits >> ((j * 3 / H * 2) + (i * 2 / W))) & 1) != 0 ? 1 : 0;
+        }
+
         if (c is >= '⠀' and <= '⣿')
         {
             int pattern = c - 0x2800;
@@ -93,6 +102,7 @@ public static class ScreenshotRenderer
             case '▀': return (_, j) => j < my ? 1 : 0;
             case '▄': return (_, j) => j >= my ? 1 : 0;
             case '▐': return (i, _) => i >= mx ? 1 : 0;
+            case >= '▁' and <= '▇': return (_, j) => j >= H - (H * (c - 0x2580) / 8) ? 1 : 0;
             case >= '▉' and <= '▏': return (i, _) => i < W * (0x2590 - c) / 8 ? 1 : 0;
             case '▘': return (i, j) => i < mx && j < my ? 1 : 0;
             case '▝': return (i, j) => i >= mx && j < my ? 1 : 0;

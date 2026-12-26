@@ -18,7 +18,7 @@ if [ ! -f "$root/components/LiveSplit.Splits/Directory.Build.props" ]; then
 fi
 
 if [ ! -f "$program" ] || [ -n "$(find "$root/src" "$root/components" "$root/Directory.Packages.props" -newer "$program" \
-    \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name '*.targets' -o -name '*.so' -o -name '*.dylib' \) -not -path '*/obj/*' -print -quit)" ]; then
+    \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name '*.targets' -o -name '*.so' -o -name '*.dylib' \) -not -path '*/obj/*' -print -quit)" ] || [ "$root/../Projects/tessera/core/target/release/libtessera.so" -nt "$program" ]; then
     echo "Building LiveSplit…" >&2
     if ! output=$(dotnet build "$root/src/Tui/LiveSplit.Tui" -c Release -v q --nologo 2>&1); then
         echo "$output" >&2

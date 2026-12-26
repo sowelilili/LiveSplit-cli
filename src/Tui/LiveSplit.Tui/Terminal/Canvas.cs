@@ -211,15 +211,16 @@ public sealed class Canvas
     }
 
     /// <summary>Fades everything towards the background, so a dialog on top stands out.</summary>
-    public void Dim(double amount)
+    public void Dim(double amount, Rgb? towards = null)
     {
+        Rgb backdrop = towards ?? Rgb.TerminalBackground;
         for (int i = 0; i < cells.Length; i++)
         {
             ref Cell c = ref cells[i];
-            c.Fg = (c.Fg.IsDefault ? Rgb.TerminalForeground : c.Fg).Over(Rgb.TerminalBackground, 1 - amount);
+            c.Fg = (c.Fg.IsDefault ? Rgb.TerminalForeground : c.Fg).Over(backdrop, 1 - amount);
             if (!c.Bg.IsDefault)
             {
-                c.Bg = c.Bg.Over(Rgb.TerminalBackground, 1 - amount);
+                c.Bg = c.Bg.Over(backdrop, 1 - amount);
             }
         }
     }

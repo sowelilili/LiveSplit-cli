@@ -23,7 +23,7 @@ public abstract class Field
 
     public virtual void Draw(Canvas c, int y, int valueX, bool focused)
     {
-        c.Text(2 + (Indent * 2), y, TextWidth.Fit(Label, valueX - 3 - (Indent * 2)), !Enabled ? Theme.Faint : focused ? Theme.Text : new Rgb(190, 196, 212), null, focused ? Style.Bold : 0);
+        c.Text(2 + (Indent * 2), y, TextWidth.Fit(Label, valueX - 3 - (Indent * 2)), !Enabled ? Theme.Faint : focused ? Theme.Text : Theme.Soft, null, focused ? Style.Bold : 0);
         DrawValue(c, valueX, y, c.Width - valueX - 2, focused);
     }
 
@@ -45,8 +45,8 @@ public sealed class Section : Field
     public override bool Focusable => false;
     public override void Draw(Canvas c, int y, int valueX, bool focused)
     {
-        int w = c.Text(1 + (Indent * 2), y, Label.ToUpperInvariant(), Theme.Accent, null, Style.Bold);
-        c.HLine(w + 2 + (Indent * 2), y, c.Width - w - 4 - (Indent * 2), Theme.Border);
+        int w = c.Text((Theme.Current.Frameless ? 2 : 1) + (Indent * 2), y, Look.Heading(Label), Theme.Accent, null, Style.Bold);
+        Look.Rule(c, w + 2 + (Indent * 2), y, c.Width - w - 4 - (Indent * 2));
     }
 }
 
@@ -55,8 +55,19 @@ public sealed class Info : Field
     public Rgb? Color { get; init; }
     public override bool Focusable => false;
     public Func<string> Value { get; init; }
+
+    /// <summary>The label is a key, so it looks like one.</summary>
+    public bool IsKey { get; init; }
+
     public override void Draw(Canvas c, int y, int valueX, bool focused)
     {
+        if (IsKey && Theme.Current.Frameless)
+        {
+            c.Text(2, y, Label, Theme.Accent, null, Style.Bold);
+            c.Text(valueX, y, TextWidth.Fit(Value(), c.Width - valueX - 2), Theme.Muted);
+            return;
+        }
+
         if (Value == null)
         {
             c.Text(2 + (Indent * 2), y, TextWidth.Fit(Label, c.Width - 4), Color ?? Theme.Muted);
@@ -75,6 +86,19 @@ public sealed class Toggle : Field
     protected override void DrawValue(Canvas c, int x, int y, int width, bool focused)
     {
         bool on = Get();
+        if (Theme.Current.Frameless)
+        {
+            // The same switch that Tessera draws.
+            for (int i = 0; i < 4; i++)
+            {
+                c.Set(x + i, y, "━", on && Enabled ? Theme.Accent.Over(c[x + i, y].Bg, 0.45) : Theme.Border);
+            }
+
+            c.Set(on ? x + 3 : x, y, "●", !Enabled ? Theme.Border : on ? Theme.Accent : Theme.Faint);
+            c.Text(x + 6, y, on ? "on" : "off", !Enabled ? Theme.Faint : on ? Theme.Text : Theme.Muted);
+            return;
+        }
+
         c.Text(x, y, on ? " ━● " : " ●━ ", !Enabled ? Theme.Faint : on ? Theme.Good : Theme.Muted, Theme.Input);
         c.Text(x + 6, y, on ? "on" : "off", !Enabled ? Theme.Faint : on ? Theme.Text : Theme.Muted);
     }
@@ -358,10 +382,25 @@ public class FormWindow : Window
     private int Top => pages.Length > 1 ? 2 : 0;
     private int Bottom => 2;
 
+    /// <summary>Without lines, groups need some space between them.</summary>
+    private List<Field> Build()
+    {
+        List<Field> built = pages[page].build();
+        for (int i = built.Count - 1; i > 0 && Theme.Current.Frameless; i--)
+        {
+            if (built[i] is Section && built[i - 1] is not (Section or Info { Label: "", Value: null }))
+            {
+                built.Insert(i, new Info());
+            }
+        }
+
+        return built;
+    }
+
     public void Rebuild()
     {
         object key = Current?.Key;
-        fields = pages[page].build();
+        fields = Build();
         int found = key == null ? -1 : fields.FindIndex(x => Equals(x.Key, key));
         cursor = Math.Clamp(found >= 0 ? found : cursor, 0, Math.Max(0, fields.Count - 1));
         if (Current is { Focusable: false })
@@ -569,7 +608,7 @@ public class FormWindow : Window
         page = (page + by + pages.Length) % pages.Length;
         cursor = 0;
         scroll = default;
-        fields = pages[page].build();
+        fields = Build();
         cursor = Math.Max(0, fields.FindIndex(x => x.Focusable));
     }
 

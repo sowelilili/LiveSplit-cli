@@ -56,7 +56,7 @@ public sealed class LayoutEditor : Window
         cursor = Math.Clamp(cursor, 0, Math.Max(0, Components.Count - 1));
         timer.LayoutView.Highlighted = cursor < Components.Count ? Components[cursor] : null;
         int visible = Math.Max(3, c.Height - 13);
-        c.Text(1, 0, "COMPONENTS", Theme.Accent, null, Style.Bold);
+        c.Text(Theme.Current.Frameless ? 2 : 1, 0, Look.Heading("Components"), Theme.Accent, null, Style.Bold);
         c.Text(0, 0, c.Width - 1, Layout.Mode == LayoutMode.Vertical ? "vertical" : "horizontal", Align.Right, Theme.Muted);
         scroll.Follow(cursor, visible, Components.Count);
         for (int i = 0; i < visible && i + scroll.Offset < Components.Count; i++)
@@ -69,7 +69,7 @@ public sealed class LayoutEditor : Window
             }
 
             bool line = component.Component is SeparatorComponent, missing = component.Component is MissingComponent;
-            c.Text(2, i + 1, TextWidth.Fit(NameOf(component), c.Width - 14), on ? Theme.Text : line || missing ? Theme.Faint : new Rgb(190, 196, 212), null, on ? Style.Bold : 0);
+            c.Text(2, i + 1, TextWidth.Fit(NameOf(component), c.Width - 14), on ? Theme.Text : line || missing ? Theme.Faint : Theme.Soft, null, on ? Style.Bold : 0);
             if (missing)
             {
                 c.Text(0, i + 1, c.Width - 2, "Windows only", Align.Right, Theme.Warning);
@@ -77,7 +77,7 @@ public sealed class LayoutEditor : Window
         }
 
         ListScroll.DrawBar(c, c.Width - 1, 1, visible, scroll.Offset, visible, Components.Count);
-        c.HLine(0, visible + 1, c.Width, Theme.Border);
+        Look.Rule(c, 0, visible + 1, c.Width);
         (string key, string text)[] keys =
         [
             ("Enter", "settings of the component"), ("A", "add a component"), ("D", "remove it"), ("C", "duplicate it"), ("Alt+↑↓", "move it (or [ and ])"),
@@ -85,6 +85,12 @@ public sealed class LayoutEditor : Window
         ];
         for (int i = 0; i < keys.Length && visible + 2 + i < c.Height; i++)
         {
+            if (Theme.Current.Frameless)
+            {
+                Look.Key(c, 10 - TextWidth.Measure(keys[i].key), visible + 2 + i, keys[i].key, keys[i].text);
+                continue;
+            }
+
             c.Text(2, visible + 2 + i, keys[i].key, Theme.Accent);
             c.Text(11, visible + 2 + i, keys[i].text, Theme.Muted);
         }
@@ -257,6 +263,7 @@ public sealed class LayoutEditor : Window
         FormWindow form = App.ShowModal(new FormWindow("Layout Settings", () =>
         [
             new Section { Label = "Colors" },
+            .. Theme.Current.Frameless ? new Field[] { new Info { Label = "What isn't changed here comes from your palette." } } : [],
             C("Text", () => s.TextColor, v => s.TextColor = v),
             C("Separators", () => s.SeparatorsColor, v => s.SeparatorsColor = v),
             C("Personal best", () => s.PersonalBestColor, v => s.PersonalBestColor = v),

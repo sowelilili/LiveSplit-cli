@@ -34,6 +34,7 @@ public sealed class MessageWindow : Window
         Result = this.buttons[^1].result;
     }
 
+    public override bool BeginsFree => true;
     public override Size Measure(Size available)
     {
         lines = TextWidth.Wrap(text, Math.Min(available.Width - 8, 64));
@@ -165,6 +166,7 @@ public sealed class PromptWindow : Window
     }
 
     public override string Hint => "Enter accepts · Esc cancels";
+    public override bool BeginsFree => true;
     public override Size Measure(Size available) => new(Math.Min(available.Width, Math.Max(64, label.Max(TextWidth.Measure) + 4)), label.Length + 4);
     public override void Draw(Canvas c)
     {
@@ -216,6 +218,16 @@ public struct ListScroll
         int size = Math.Max(1, height * visible / count), position = (height - size) * offset / Math.Max(1, count - visible);
         for (int i = 0; i < height; i++)
         {
+            if (Theme.Current.Frameless)
+            {
+                if (i >= position && i < position + size)
+                {
+                    c.Set(x, y + i, "▐", Theme.Faint);
+                }
+
+                continue;
+            }
+
             c.Set(x, y + i, i >= position && i < position + size ? "┃" : "│", i >= position && i < position + size ? Theme.Muted : Theme.Border);
         }
     }
@@ -591,6 +603,7 @@ public sealed class ColorWindow : Window
     }
 
     public override string Hint => "←→ adjust · # hex · Enter accepts";
+    public override bool BeginsFree => true;
     public override Size Measure(Size available) => new(Math.Min(60, available.Width), 13);
 
     public override void Draw(Canvas c)
@@ -764,7 +777,7 @@ public sealed class MenuWindow : Window
             MenuItem item = items[i + scroll.Offset];
             if (item.IsSeparator)
             {
-                c.HLine(0, i, c.Width, Theme.Border);
+                Look.Rule(c, 0, i, c.Width);
                 continue;
             }
 
@@ -774,7 +787,7 @@ public sealed class MenuWindow : Window
                 c.Fill(0, i, c.Width, 1, Theme.Selection);
             }
 
-            Rgb color = !item.Enabled ? Theme.Faint : on ? Theme.Text : new Rgb(196, 201, 216);
+            Rgb color = !item.Enabled ? Theme.Faint : on ? Theme.Text : Theme.MenuText;
             if (item.Checked != null)
             {
                 c.Text(1, i, item.Checked == true ? "●" : "○", item.Checked == true ? Theme.Accent : Theme.Faint);
@@ -782,7 +795,12 @@ public sealed class MenuWindow : Window
 
             c.Text(3, i, TextWidth.Fit(item.Text, c.Width - 5), color);
             string right = item.Children != null ? "›" : item.Shortcut ?? "";
-            c.Text(c.Width - right.Length - 1, i, right, Theme.Faint);
+            c.Text(c.Width - right.Length - 1, i, right, on && Theme.Current.Frameless ? Theme.Accent : Theme.Faint);
+        }
+
+        if (Theme.Current.Frameless)
+        {
+            ListScroll.DrawBar(c, c.Width - 1, 0, c.Height, scroll.Offset, c.Height, items.Count);
         }
     }
 
@@ -823,6 +841,9 @@ public sealed class MenuWindow : Window
     }
 
     private bool dismissed;
+
+    /// <summary>There are more entries than rows often enough.</summary>
+    public override bool Airy => false;
 
     public override void OnKey(KeyInput key)
     {

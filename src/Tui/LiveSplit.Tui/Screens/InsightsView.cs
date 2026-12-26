@@ -21,7 +21,7 @@ public sealed class InsightsView(LiveSplitState state)
     private object key;
     private Statistics data;
 
-    private sealed class Statistics
+    internal sealed class Statistics
     {
         public List<double> Finished = [];
         public int Attempts, FinishedCount;
@@ -92,7 +92,8 @@ public sealed class InsightsView(LiveSplitState state)
     private static TimeSpan? Target(IRun run, int segment, TimingMethod method)
         => run[segment].PersonalBestSplitTime[method] - (segment == 0 ? TimeSpan.Zero : run[segment - 1].PersonalBestSplitTime[method]);
 
-    public void Draw(Canvas c)
+    /// <summary>What there is to know at the moment. Only worked out again if something has changed.</summary>
+    internal Statistics Read()
     {
         IRun run = state.Run;
         int segment = Math.Clamp(state.CurrentSplitIndex, 0, run.Count - 1);
@@ -103,15 +104,28 @@ public sealed class InsightsView(LiveSplitState state)
             data = Compute(state, segment);
         }
 
+        return data;
+    }
+
+    /// <summary>How many of the recorded attempts ended in each split.</summary>
+    internal static List<(int index, int lost)> Losses(IRun run, Statistics data)
+        => [.. data.Survivors.Select((alive, i) => (i, (i == 0 ? run.AttemptHistory.Count : data.Survivors[i - 1]) - alive))];
+
+    internal TimeSpan? TargetOf(int segment) => Target(state.Run, Math.Min(segment, state.Run.Count - 1), state.CurrentTimingMethod);
+
+    public void Draw(Canvas c)
+    {
+        IRun run = state.Run;
+        Read();
         int x = 2, width = c.Width - 3, y = 0;
-        for (int j = 0; j < c.Height; j++)
+        for (int j = 0; j < c.Height && !Theme.Current.Frameless; j++)
         {
             c.Set(0, j, "│", Theme.Border);
         }
 
         void Heading(string text)
         {
-            c.Text(x, y, text.ToUpperInvariant(), Theme.Accent, null, Style.Bold);
+            c.Text(x, y, Theme.Current.Frameless ? text : text.ToUpperInvariant(), Theme.Accent, null, Style.Bold);
             y++;
         }
 
@@ -172,15 +186,14 @@ public sealed class InsightsView(LiveSplitState state)
             Heading("Where runs end");
             // The splits that lose the most runs, in the order they are played.
             int total = data.Survivors[0];
-            var losses = data.Survivors.Select((alive, i) => (index: i, lost: (i == 0 ? run.AttemptHistory.Count : data.Survivors[i - 1]) - alive)).ToList();
-            var worst = losses.OrderByDescending(p => p.lost).Take(left).Where(p => p.lost > 0).OrderBy(p => p.index).ToList();
+            var worst = Losses(run, data).OrderByDescending(p => p.lost).Take(left).Where(p => p.lost > 0).OrderBy(p => p.index).ToList();
             int max = worst.Count == 0 ? 1 : worst.Max(p => p.lost), nameWidth = Math.Min(18, width / 2), barWidth = width - nameWidth - 6;
             foreach ((int index, int lost) in worst)
             {
                 c.Text(x, y, TextWidth.Fit(run[index].Name.TrimStart('-'), nameWidth), index == state.CurrentSplitIndex ? Theme.Text : Theme.Muted);
                 double length = (double)lost / max * barWidth;
                 string[] parts = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
-                c.Text(x + nameWidth + 1, y, new string('█', (int)length) + parts[(int)(length * 8) % 8], index == state.CurrentSplitIndex ? Theme.Accent : new Rgb(150, 82, 92));
+                c.Text(x + nameWidth + 1, y, new string('█', (int)length) + parts[(int)(length * 8) % 8], index == state.CurrentSplitIndex ? Theme.Accent : Theme.Loss);
                 c.Text(x, y, width, lost.ToString(), Align.Right, Theme.Muted);
                 y++;
             }
@@ -199,10 +212,10 @@ public sealed class InsightsView(LiveSplitState state)
         var sink = new RasterSink(c.Width, c.Height, 100, 100);
         PointF At(int i) => new(v.Length < 2 ? 50 : 2 + (96f * i / (v.Length - 1)), 92 - (float)(84 * Math.Clamp((v[i] - low) / (high - low), 0, 1)));
         PointF[] line = [.. Enumerable.Range(0, v.Length).Select(At)];
-        sink.FillPolygon(new SolidBrush(Color.FromArgb(46, 74, 163, 255)), [new PointF(2, 100), .. line, new PointF(line[^1].X, 100)]);
+        sink.FillPolygon(new SolidBrush(Color.FromArgb(46, Theme.Accent.ToColor())), [new PointF(2, 100), .. line, new PointF(line[^1].X, 100)]);
         for (int i = 1; i < line.Length; i++)
         {
-            sink.DrawLine(new Pen(Color.FromArgb(74, 163, 255)), line[i - 1], line[i]);
+            sink.DrawLine(new Pen(Theme.Accent.ToColor()), line[i - 1], line[i]);
         }
 
         double best = double.MaxValue;
@@ -212,7 +225,7 @@ public sealed class InsightsView(LiveSplitState state)
             best = Math.Min(best, v[i]);
             if (record)
             {
-                sink.FillEllipse(new SolidBrush(Color.FromArgb(228, 188, 60)), new RectangleF(line[i].X - 1, line[i].Y - 4, 2, 8));
+                sink.FillEllipse(new SolidBrush(Theme.Gold.ToColor()), new RectangleF(line[i].X - 1, line[i].Y - 4, 2, 8));
             }
         }
 

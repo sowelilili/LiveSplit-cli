@@ -20,6 +20,21 @@ Press `M` or right click for a menu with everything, and `?` for all keys. The m
 
 The hotkeys from the settings work as well. To use them while the game has the focus, turn on **Global Hotkeys**. They are read from `/dev/input`, which works on X11 and Wayland, but your user has to be allowed to do that: `sudo usermod -aG input $USER`, then log in again. Note that this lets every program you run read the keyboard.
 
+## The native theme
+
+`N`, the menu, or `--theme native` switches from the look of your layout to one that is made for terminals. The layout still decides which components there are, and in which order they appear. In wide terminals, the splits get a column of their own.
+
+Small components say more than on Windows: how the last segment compares to what was possible, where time can still be
+saved, how close your best is to the sum of best, or which days you played. In tall terminals, free space goes to larger
+rows and to how the current segment went in earlier runs. A horizontal layout becomes a strip in low terminals (up to 21
+rows), with the splits side by side and the timer on the right. Colors you have changed in the layout are kept,
+everything else follows the palette. `Ctrl+K` finds every command by its name, and with the Manual Game Time component
+you type the times right into the layout.
+
+The colors come from your desktop's palette (`$TESSERA_PALETTE`, or what DankMaterialShell and dux write) and follow it while LiveSplit runs. The choice is kept in `terminal.json` next to the settings.
+
+It is drawn by Tessera, which has to be built and lie in `../Projects/tessera` next to this repository, or wherever `dotnet build -p:TesseraPath=…` says. Without it, LiveSplit builds and works as before, just without this theme.
+
 ## What's different
 
 | | |
@@ -46,6 +61,7 @@ Nothing of the original source is copied or changed. The projects in this folder
 - **LiveSplit.Compat** has the parts of Windows Forms and GDI+ that the backend refers to, without any windows. Message boxes and file dialogs are forwarded to the frontend, and controls keep their values, bindings and events.
 - **LiveSplit.Core** is `src/LiveSplit.Core`. The few files that call Windows directly have replacements in `Platform/`.
 - **Components** are the submodules in `components/`, one project each.
+- **LiveSplit.Tui/Native** is the native theme, with one renderer per component (`NativeBlock.cs`). They read what the original components have worked out, and Tessera's cells are copied to the canvas that everything else is drawn to.
 - **LiveSplit.Tui** is the frontend. It lets the components update and draw onto a surface that measures text in cells, then shows what their labels contain (`Rendering/LayoutView.cs`). The graph is drawn with the original code onto braille dots. Settings pages are generated from the original forms (`Ui/ControlForm.cs`), so new settings show up on their own.
 
 ## Tests

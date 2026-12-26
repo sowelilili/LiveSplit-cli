@@ -144,6 +144,8 @@ public sealed class Harness : IDisposable
 
     public void Dispose()
     {
+        // The colors are shared by everything, including the next test.
+        Screen.UseTheme(false, out _);
         Session.Dispose();
         App.Dispose();
         Environment.CurrentDirectory = AppContext.BaseDirectory;

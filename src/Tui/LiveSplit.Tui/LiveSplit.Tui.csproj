@@ -19,6 +19,21 @@
     <ProjectReference Include="../Components/*/*.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
+  <!-- The native theme is drawn by Tessera. Without it, everything else still works. -->
+  <PropertyGroup>
+    <TesseraPath Condition="'$(TesseraPath)' == ''">$([MSBuild]::NormalizeDirectory($(RootPath), '..', 'Projects', 'tessera'))</TesseraPath>
+    <TesseraProject>$([MSBuild]::NormalizePath($(TesseraPath), 'bindings', 'csharp', 'Tessera.csproj'))</TesseraProject>
+    <DefineConstants Condition="Exists('$(TesseraProject)')">$(DefineConstants);TESSERA</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(TesseraProject)')">
+    <ProjectReference Include="$(TesseraProject)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="!Exists('$(TesseraProject)')">
+    <Compile Remove="Native/**/*.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Rendering/ScreenshotFont.png" LogicalName="ScreenshotFont.png" />
     <EmbeddedResource Include="Rendering/ScreenshotFont.txt" LogicalName="ScreenshotFont.txt" />

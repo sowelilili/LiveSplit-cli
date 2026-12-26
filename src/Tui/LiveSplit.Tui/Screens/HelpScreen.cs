@@ -13,7 +13,7 @@ public static class HelpScreen
 {
     public static void Open(App app, Session session)
     {
-        static Field Key(string key, string text) => new Info { Label = key, Value = () => text, Color = Theme.Text };
+        static Field Key(string key, string text) => new Info { Label = key, Value = () => text, Color = Theme.Text, IsKey = true };
         static string Hotkey(KeyOrButton key) => key == null ? "" : $"  (hotkey: {key})";
         HotkeyProfile p = session.Profile;
         app.ShowModal(new FormWindow("Help", () =>
@@ -30,11 +30,13 @@ public static class HelpScreen
             Key("G", "turn global hotkeys on or off" + Hotkey(p.ToggleGlobalHotkeys)),
             new Section { Label = "Everything else" },
             Key("M, right click", "menu with everything there is"),
+            .. Theme.Current.Frameless ? new[] { Key("Ctrl+K", "find any of it by its name") } : [],
             Key("E", "edit splits"),
             Key("L", "edit layout"),
             Key("O, Ctrl+S", "open and save splits"),
             Key("I", "insights: history, pace, and where runs end"),
             Key(",", "settings"),
+            Key("N", "switch between the native theme and the layout's look"),
             Key("+ −", "make the layout wider or narrower"),
             Key("H", "hide the status line, for capturing the terminal"),
             Key("Ctrl+L", "redraw the screen"),

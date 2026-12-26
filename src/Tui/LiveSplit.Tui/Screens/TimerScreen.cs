@@ -21,6 +21,9 @@ public sealed class TimerScreen(Session session) : Window
 {
     private readonly InsightsView insights = new(session.State);
     public LayoutView LayoutView { get; } = new();
+
+    /// <summary>Null while the layout looks like it does on Windows.</summary>
+    public INativeView Native { get; private set; }
     public bool ShowInsights { get; set; }
     public bool ShowStatus { get; set; } = true;
     private LiveSplitState State => session.State;
@@ -54,6 +57,12 @@ public sealed class TimerScreen(Session session) : Window
 
     public override void Draw(Canvas c)
     {
+        if (Native != null)
+        {
+            DrawNative(c, ShowStatus ? Status() : null);
+            return;
+        }
+
         Rectangle area = LayoutArea(new Size(c.Width, c.Height));
         LayoutView.Draw(c.View(area.X, area.Y, area.Width, area.Height), session.Layout, State);
 
@@ -69,7 +78,62 @@ public sealed class TimerScreen(Session session) : Window
         }
     }
 
-    private void DrawStatus(Canvas c)
+    /// <summary>The native view uses all the space there is, apart from what editors and the insights need.</summary>
+    public void DrawNative(Canvas c, StatusLine status)
+    {
+        int docked = App?.Windows.Where(x => x.Placement == Placement.Right).Select(x => x.Measure(new Size(c.Width, c.Height)).Width + 2).DefaultIfEmpty(0).Max() ?? 0;
+        int width = Math.Max(Math.Min(24, c.Width), c.Width - docked), panel = Math.Clamp(width / 3, InsightsView.MinWidth, 54);
+        bool side = ShowInsights && status != null && width - panel >= InsightsView.MinWidth;
+        Native.UpdateTheme(session);
+        c.Fill(Theme.Current.Backdrop ?? Rgb.Default);
+        Native.Draw(c.View(0, 0, width, c.Height), session, LayoutView, status, side ? panel : 0);
+        if (side)
+        {
+            insights.Draw(c.View(width - panel, 1, panel - 1, c.Height - 2));
+        }
+    }
+
+    /// <summary>Switches between the two looks. Returns false if the native one isn't available, and says why.</summary>
+    public bool UseTheme(bool native, out string problem)
+    {
+        problem = null;
+        if (native == (Native != null))
+        {
+            return true;
+        }
+
+        if (native)
+        {
+            Native = NativeLook.Create(out problem);
+            Native?.UpdateTheme(session);
+            App.Embeds = Native == null ? null : form => Native.Embeds(session, form);
+            return Native != null;
+        }
+
+        Native.Dispose();
+        Native = null;
+        App.Embeds = null;
+        Theme.Current = Theme.Classic;
+        return true;
+    }
+
+    private void SwitchTheme()
+    {
+        INativeView before = Native;
+        // What's typed there needs its window again.
+        List<Form> inputs = before == null || State.CurrentPhase == TimerPhase.NotRunning ? [] : [.. session.Layout.Components.Select(x => Peek.Get<Form>(x, "GameTimeForm")).Where(x => x != null && before.Embeds(session, x))];
+        if (UseTheme(Native == null, out string problem))
+        {
+            inputs.ForEach(x => x.Show());
+            new TuiSettings { Native = Native != null }.Save(session.Folder);
+        }
+        else
+        {
+            App.Toast(problem, Theme.Warning);
+        }
+    }
+
+    private StatusLine Status()
     {
         (string symbol, string text, Rgb color) = State.CurrentPhase switch
         {
@@ -78,8 +142,6 @@ public sealed class TimerScreen(Session session) : Window
             TimerPhase.Ended => ("■", "Finished", Theme.Accent),
             _ => ("○", "Ready", Theme.Muted)
         };
-        int x = c.Text(1, 0, symbol, color) + 2;
-        x += c.Text(x, 0, text, color, null, Style.Bold) + 2;
 
         var parts = new List<(string, Rgb)>();
         if (session.HotkeyProblem != null)
@@ -112,18 +174,27 @@ public sealed class TimerScreen(Session session) : Window
             parts.Add(("● unsaved", Theme.Warning));
         }
 
-        int width = parts.Sum(p => TextWidth.Measure(p.Item1) + 2), right = c.Width - width;
-        string hints = State.CurrentPhase switch
+        (string, string)[] hints = State.CurrentPhase switch
         {
-            TimerPhase.Running => "Space split · U undo · S skip · P pause · R reset · M menu",
-            TimerPhase.Paused => "Space resume · R reset · M menu",
-            TimerPhase.Ended => "Space reset · U undo · Ctrl+S save · M menu",
-            _ => "Space start · E edit · L layout · M menu · ? help"
+            TimerPhase.Running => [("Space", "split"), ("U", "undo"), ("S", "skip"), ("P", "pause"), ("R", "reset"), ("M", "menu")],
+            TimerPhase.Paused => [("Space", "resume"), ("R", "reset"), ("M", "menu")],
+            TimerPhase.Ended => [("Space", "reset"), ("U", "undo"), ("Ctrl+S", "save"), ("M", "menu")],
+            _ => [("Space", "start"), ("E", "edit"), ("L", "layout"), ("M", "menu"), ("?", "help")]
         };
+        return new StatusLine(symbol, text, color, parts, hints);
+    }
+
+    private void DrawStatus(Canvas c)
+    {
+        StatusLine status = Status();
+        int x = c.Text(1, 0, status.Symbol, status.Color) + 2;
+        x += c.Text(x, 0, status.Text, status.Color, null, Style.Bold) + 2;
+        int width = status.Parts.Sum(p => TextWidth.Measure(p.text) + 2), right = c.Width - width;
+        string hints = string.Join(" · ", status.Hints.Select(h => $"{h.key} {h.what}"));
         if (right > x)
         {
             c.Text(x, 0, TextWidth.Measure(hints) < right - x ? hints : right - x > 8 ? "M menu" : "", Theme.Faint);
-            foreach ((string part, Rgb partColor) in parts)
+            foreach ((string part, Rgb partColor) in status.Parts)
             {
                 c.Text(right, 0, part, partColor);
                 right += TextWidth.Measure(part) + 2;
@@ -139,6 +210,9 @@ public sealed class TimerScreen(Session session) : Window
         {
             case MouseAction.Down when m.Button == MouseButtons.Right:
                 OpenMenu(new Point(m.X, m.Y));
+                break;
+            case MouseAction.Down when m.Button == MouseButtons.Left:
+                Native?.Click(m.X, m.Y);
                 break;
             case MouseAction.WheelUp:
                 session.Model.ScrollUp();
@@ -190,7 +264,7 @@ public sealed class TimerScreen(Session session) : Window
 
     public override void OnKey(KeyInput key)
     {
-        if (HandleHotkey(key))
+        if (Native?.Press(session, key) == true || HandleHotkey(key))
         {
             return;
         }
@@ -210,6 +284,8 @@ public sealed class TimerScreen(Session session) : Window
             case Keys.T: SwitchTimingMethod(); break;
             case Keys.G: session.ToggleGlobalHotkeys(); break;
             case Keys.I: ShowInsights = !ShowInsights; break;
+            case Keys.N: SwitchTheme(); break;
+            case Keys.K | Keys.Control when Native != null: OpenCommands(); break;
             case Keys.H: ShowStatus = !ShowStatus; break;
             case Keys.E: RunEditor.Open(App, session); break;
             case Keys.L: LayoutEditor.Open(App, session, this); break;
@@ -218,7 +294,7 @@ public sealed class TimerScreen(Session session) : Window
             case Keys.Oemcomma: SettingsScreen.Open(App, session); break;
             case Keys.Oemplus or Keys.Oemplus | Keys.Shift or Keys.Add: Resize(1); break;
             case Keys.OemMinus or Keys.Subtract: Resize(-1); break;
-            case Keys.M or Keys.F10 or Keys.Apps or Keys.Escape: OpenMenu(new Point(LayoutArea(App.ScreenSize).X + 2, 1)); break;
+            case Keys.M or Keys.F10 or Keys.Apps or Keys.Escape: OpenMenu(new Point(Native != null ? 2 : LayoutArea(App.ScreenSize).X + 2, 1)); break;
             case Keys.Q or Keys.C | Keys.Control or Keys.Q | Keys.Control: Quit(); break;
             case Keys.F1: HelpScreen.Open(App, session); break;
             default:
@@ -255,6 +331,32 @@ public sealed class TimerScreen(Session session) : Window
 
     private void OpenMenu(Point at) => MenuWindow.Show(App, "LiveSplit", MainMenu(), at);
 
+    /// <summary>Everything in the menu as one list that can be searched, as in every app with this look.</summary>
+    private void OpenCommands()
+    {
+        var commands = new List<(string name, MenuItem item)>();
+        void Collect(IEnumerable<MenuItem> items, string path)
+        {
+            foreach (MenuItem item in items.Where(x => !x.IsSeparator && x.Enabled))
+            {
+                if (item.Children != null)
+                {
+                    Collect(item.Children(), $"{path}{item.Text} › ");
+                    continue;
+                }
+
+                commands.Add((path + item.Text + (item.Checked == true ? "  ●" : "") + (item.Shortcut != null ? $"  ({item.Shortcut})" : ""), item));
+            }
+        }
+
+        Collect(MainMenu(), "");
+        int picked = App.Pick("Commands", [.. commands.Select(x => x.name)]);
+        if (picked >= 0)
+        {
+            commands[picked].item.Action?.Invoke();
+        }
+    }
+
     public IEnumerable<MenuItem> MainMenu()
     {
         yield return new("Edit Splits…", () => RunEditor.Open(App, session), Shortcut: "E");
@@ -268,6 +370,7 @@ public sealed class TimerScreen(Session session) : Window
         yield return MenuItem.Separator;
         yield return new("Share…", () => ShareScreen.Open(App, session));
         yield return new("Insights", () => ShowInsights = !ShowInsights, Shortcut: "I", Checked: ShowInsights);
+        yield return new("Native Theme", SwitchTheme, Shortcut: "N", Checked: Native != null);
         yield return MenuItem.Separator;
         yield return new("Edit Layout…", () => LayoutEditor.Open(App, session, this), Shortcut: "L");
         yield return new("Open Layout", Children: OpenLayoutMenu);
