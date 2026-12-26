@@ -1,0 +1,15 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Build.props, $(MSBuildThisFileDirectory)..))" />
+
+  <PropertyGroup>
+    <OutputPath>$(BuildPath)/Components</OutputPath>
+    <RootNamespace>LiveSplit</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <OriginalComponent>$(ComponentsPath)/$(MSBuildProjectName)/src/$(MSBuildProjectName)</OriginalComponent>
+    <!-- Everything shared with the program itself is loaded from its folder. -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+</Project>

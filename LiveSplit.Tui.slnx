@@ -1,0 +1,37 @@
+<Solution>
+  <Folder Name="/components/">
+    <Project Path="src/Tui/Components/LiveSplit.AutoSplittingRuntime/LiveSplit.AutoSplittingRuntime.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.BlankSpace/LiveSplit.BlankSpace.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.ComparisonTime/LiveSplit.ComparisonTime.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Counter/LiveSplit.Counter.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.CurrentComparison/LiveSplit.CurrentComparison.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Delta/LiveSplit.Delta.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.DetailedTimer/LiveSplit.DetailedTimer.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Graph/LiveSplit.Graph.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.HotkeyIndicator/LiveSplit.HotkeyIndicator.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.ManualGameTime/LiveSplit.ManualGameTime.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.PossibleTimeSave/LiveSplit.PossibleTimeSave.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.PreviousSegment/LiveSplit.PreviousSegment.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.RunPrediction/LiveSplit.RunPrediction.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Sound/LiveSplit.Sound.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Splits/LiveSplit.Splits.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Subsplits/LiveSplit.Subsplits.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.SumOfBest/LiveSplit.SumOfBest.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Text/LiveSplit.Text.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.TheRun/LiveSplit.TheRun.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Timer/LiveSplit.Timer.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Title/LiveSplit.Title.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.TotalPlaytime/LiveSplit.TotalPlaytime.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.Video/LiveSplit.Video.csproj" />
+    <Project Path="src/Tui/Components/LiveSplit.WorldRecord/LiveSplit.WorldRecord.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Tui/LiveSplit.Compat/LiveSplit.Compat.csproj" />
+    <Project Path="src/Tui/LiveSplit.Core/LiveSplit.Core.csproj" />
+    <Project Path="src/Tui/LiveSplit.Tui/LiveSplit.Tui.csproj" />
+    <Project Path="src/Tui/SpeedrunComSharp/SpeedrunComSharp.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/LiveSplit.Tui.Tests/LiveSplit.Tui.Tests.csproj" />
+  </Folder>
+</Solution>

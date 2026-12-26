@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs LiveSplit in the terminal, building it first if anything has changed.
+set -euo pipefail
+root=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+program="$root/artifacts/tui/release/livesplit-tui.dll"
+
+if ! command -v dotnet >/dev/null; then
+    if command -v nix >/dev/null; then
+        exec nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#dotnet-sdk_10 -c "$0" "$@"
+    fi
+
+    echo "The .NET 10 SDK is needed: https://dotnet.microsoft.com/download" >&2
+    exit 1
+fi
+
+if [ ! -f "$root/components/LiveSplit.Splits/Directory.Build.props" ]; then
+    git -C "$root" submodule update --init --depth 1
+fi
+
+if [ ! -f "$program" ] || [ -n "$(find "$root/src" "$root/components" "$root/Directory.Packages.props" -newer "$program" \
+    \( -name '*.cs' -o -name '*.csproj' -o -name '*.props' -o -name '*.targets' -o -name '*.so' -o -name '*.dylib' \) -not -path '*/obj/*' -print -quit)" ]; then
+    echo "Building LiveSplit…" >&2
+    if ! output=$(dotnet build "$root/src/Tui/LiveSplit.Tui" -c Release -v q --nologo 2>&1); then
+        echo "$output" >&2
+        exit 1
+    fi
+
+    touch "$program"
+fi
+
+exec dotnet "$program" "$@"

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="$(MSBuildThisFileDirectory)../../src/Tui/Directory.Build.props" />
+
+  <PropertyGroup>
+    <OutputPath>$(ArtifactsPath)/tui-tests/$(Configuration.ToLowerInvariant())</OutputPath>
+    <OriginalTests>$(TestPath)/LiveSplit.Tests</OriginalTests>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    The tests of the backend also have to pass when it's built for the terminal. The ones that are left out need actual
+    windows, or check a list that is downloaded.
+  -->
+  <ItemGroup>
+    <Compile Include="$(OriginalTests)/AutoSplitterTests/**/*.cs" Exclude="$(OriginalTests)/AutoSplitterTests/AutoSplitterStartupTests.cs;$(OriginalTests)/AutoSplitterTests/AutoSplitterXML.cs" LinkBase="Backend/AutoSplitterTests" />
+    <Compile Include="$(OriginalTests)/Localization/**/*.cs" LinkBase="Backend/Localization" />
+    <Compile Include="$(OriginalTests)/Model/**/*.cs" LinkBase="Backend/Model" />
+    <Compile Include="$(OriginalTests)/Options/**/*.cs" LinkBase="Backend/Options" />
+    <Compile Include="$(OriginalTests)/TimeFormatTests/**/*.cs" LinkBase="Backend/TimeFormatTests" />
+    <Compile Include="$(OriginalTests)/TimeParseTests/**/*.cs" LinkBase="Backend/TimeParseTests" />
+    <Compile Include="$(OriginalTests)/UI/LayoutSerializationFontOverridesMust.cs" LinkBase="Backend/UI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(SrcPath)/Tui/LiveSplit.Tui/LiveSplit.Tui.csproj" />
+    <ProjectReference Include="$(SrcPath)/Tui/LiveSplit.Core/LiveSplit.Core.csproj" />
+    <ProjectReference Include="$(SrcPath)/Tui/LiveSplit.Compat/LiveSplit.Compat.csproj" />
+    <ProjectReference Include="$(SrcPath)/Tui/SpeedrunComSharp/SpeedrunComSharp.csproj" />
+    <ProjectReference Include="$(SrcPath)/Tui/Components/LiveSplit.*/LiveSplit.*.csproj" />
+  </ItemGroup>
+
+</Project>

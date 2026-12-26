@@ -32,6 +32,10 @@ LiveSplit is a timer program for speedrunners that is both easy to use and full 
 
 **Component Development:** Anyone can develop their own components that can easily be shared and used with LiveSplit. Additional downloadable components can be found in the [Components Section](https://livesplit.org/components/).
 
+## Terminal Version
+
+LiveSplit can also run in a terminal on Linux and macOS with `./livesplit-tui`. See [its README](src/Tui/README.md) for details.
+
 ## Contributing
 
 We need your help!

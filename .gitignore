@@ -25,3 +25,6 @@ GitInfo/
 **/x86/target/
 
 LiveSplit.AutoSplitters.xml
+
+# Terminal version
+src/Tui/native/

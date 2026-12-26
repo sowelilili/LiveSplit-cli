@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    Compiles the sources of the component's submodule as they are.  -->
+  <ItemGroup>
+    <Compile Include="$(OriginalComponent)/**/*.cs" Exclude="$(OriginalComponent)/obj/**;$(OriginalComponent)/bin/**;$(OriginalComponent)/Properties/Settings.Designer.cs" LinkBase="Original" />
+    <Compile Include="$(TuiPath)LiveSplit.Compat/Linked/*.cs" LinkBase="Compat" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(TuiPath)LiveSplit.Core/LiveSplit.Core.csproj" Private="false" />
+    <ProjectReference Include="$(TuiPath)LiveSplit.Compat/LiveSplit.Compat.csproj" Private="false" />
+    <ProjectReference Include="$(TuiPath)SpeedrunComSharp/SpeedrunComSharp.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>

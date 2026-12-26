@@ -1,0 +1,31 @@
+<Project>
+
+  <!--
+    The terminal frontend. Everything below this folder targets modern .NET and runs on Linux and macOS.
+    The backend and the components are the very same source files the Windows build uses; they are linked
+    in from src/LiveSplit.Core and components/*, never copied.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Build.props, $(MSBuildThisFileDirectory)../..))" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <TuiPath>$(MSBuildThisFileDirectory)</TuiPath>
+    <BuildPath>$(ArtifactsPath)/tui/$(Configuration.ToLowerInvariant())</BuildPath>
+    <OutputPath>$(BuildPath)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NuGetAudit>false</NuGetAudit>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!--
+      CS0436: the shims intentionally replace framework types that only throw on .NET 10.
+      SYSLIB*: the backend uses APIs that are obsolete but still functional (WebRequest, etc.).
+    -->
+    <NoWarn>$(NoWarn);CS0436;CS0067;CS0169;CS0649;CS0414;SYSLIB0011;SYSLIB0014;SYSLIB0021;SYSLIB0023;SYSLIB0050;SYSLIB0051;NU1701;CA1416</NoWarn>
+  </PropertyGroup>
+
+</Project>

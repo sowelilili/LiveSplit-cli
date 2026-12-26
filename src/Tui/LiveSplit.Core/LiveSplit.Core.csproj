@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>LiveSplit</RootNamespace>
+    <AssemblyName>LiveSplit.Core</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OriginalCore>$(SrcPath)/LiveSplit.Core</OriginalCore>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(OriginalCore)/**/*.cs" Exclude="$(OriginalCore)/obj/**;$(OriginalCore)/bin/**" LinkBase="Original" />
+    <!-- These talk to Windows directly. The Platform folder has replacements with the same API,
+         except for ComponentUtil, which only script (ASL) auto splitters need. Those are not supported. -->
+    <Compile Remove="$(OriginalCore)/LiveSplitCoreFactory.cs" />
+    <Compile Remove="$(OriginalCore)/ComponentUtil/**" />
+    <Compile Remove="$(OriginalCore)/Model/Input/KeyboardHook.cs" />
+    <Compile Remove="$(OriginalCore)/Model/Input/LowLevelKeyboardHook.cs" />
+    <Compile Remove="$(OriginalCore)/Model/Input/HotkeyHook.cs" />
+    <Compile Remove="$(OriginalCore)/Options/Log.cs" />
+    <Compile Remove="$(OriginalCore)/Options/FiletypeRegistryHelper.cs" />
+    <Compile Remove="$(OriginalCore)/UI/Components/ComponentManager.cs" />
+    <Compile Remove="$(OriginalCore)/Updates/GitInfo.Designer.cs" />
+    <Compile Remove="$(OriginalCore)/Web/CredentialManager.cs" />
+    <Compile Remove="$(OriginalCore)/Web/Share/ShareSettings.Designer.cs" />
+    <Compile Include="$(SrcPath)/UpdateManager/**/*.cs" Exclude="$(SrcPath)/UpdateManager/obj/**;$(SrcPath)/UpdateManager/Program.cs;$(SrcPath)/UpdateManager/UpdateForm*.cs" LinkBase="UpdateManager" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(TuiPath)LiveSplit.Compat/Linked/*.cs" LinkBase="Compat" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(TuiPath)LiveSplit.Compat/LiveSplit.Compat.csproj" />
+    <ProjectReference Include="$(TuiPath)SpeedrunComSharp/SpeedrunComSharp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Codaxy.Xlio" />
+    <PackageReference Include="GitInfo" PrivateAssets="all" />
+    <PackageReference Include="IrcDotNet" />
+    <PackageReference Include="SharpZipLib" />
+    <PackageReference Include="WebSocketSharp" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Timer/LiveSplit.Timer.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>

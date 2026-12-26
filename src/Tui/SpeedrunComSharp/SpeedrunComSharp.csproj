@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(LibPath)/SpeedrunComSharp/src/SpeedrunComSharp/**/*.cs" Exclude="$(LibPath)/SpeedrunComSharp/src/SpeedrunComSharp/obj/**" LinkBase="Original" />
+    <ProjectReference Include="$(TuiPath)LiveSplit.Compat/LiveSplit.Compat.csproj" />
+  </ItemGroup>
+
+</Project>

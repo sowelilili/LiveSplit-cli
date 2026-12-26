@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>livesplit-tui</AssemblyName>
+    <RootNamespace>LiveSplit.Tui</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Compat/LiveSplit.Compat.csproj" />
+    <ProjectReference Include="../LiveSplit.Core/LiveSplit.Core.csproj" />
+    <ProjectReference Include="../SpeedrunComSharp/SpeedrunComSharp.csproj" />
+    <!-- Built along with the program, but found and loaded at runtime just like any other component. -->
+    <ProjectReference Include="../Components/*/*.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Rendering/ScreenshotFont.png" LogicalName="ScreenshotFont.png" />
+    <EmbeddedResource Include="Rendering/ScreenshotFont.txt" LogicalName="ScreenshotFont.txt" />
+    <EmbeddedResource Include="$(SrcPath)/LiveSplit.View/Resources/DefaultLayout.lsl" LogicalName="DefaultLayout.lsl" />
+    <Content Include="$(SrcPath)/LiveSplit.Core/Localization/Locales/*.json" LinkBase="Localization" CopyToOutputDirectory="PreserveNewest" />
+    <!-- See build-native.sh -->
+    <None Include="../native/*.so;../native/*.dylib" CopyToOutputDirectory="PreserveNewest" LinkBase="" />
+  </ItemGroup>
+
+</Project>
