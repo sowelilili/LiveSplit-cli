@@ -110,11 +110,13 @@ public partial class FontList : UserControl
             {
                 lstFont.SelectedIndex = i;
 
+#if !LINUX
                 const uint WM_VSCROLL = 0x0115;
                 const uint SB_THUMBPOSITION = 4;
 
                 uint b = ((uint)lstFont.SelectedIndex << 16) | (SB_THUMBPOSITION & 0xffff);
                 SendMessage(lstFont.Handle, WM_VSCROLL, b, 0);
+#endif
 
                 return;
             }
@@ -126,8 +128,10 @@ public partial class FontList : UserControl
         txtFont.SelectAll();
     }
 
+#if !LINUX
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, uint wParam, uint lParam);
+#endif
 
     /// <summary>
     ///

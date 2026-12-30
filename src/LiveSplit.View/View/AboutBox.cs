@@ -104,29 +104,29 @@ internal partial class AboutBox : Form
 
     private void WebsiteLinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        Process.Start("http://livesplit.org");
+        Process.Start(new ProcessStartInfo("http://livesplit.org") { UseShellExecute = true });
     }
 
     private void CryZeLinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        Process.Start("http://twitter.com/CryZe107");
+        Process.Start(new ProcessStartInfo("http://twitter.com/CryZe107") { UseShellExecute = true });
     }
 
     private void wooferzfgLinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        Process.Start("http://twitter.com/wooferzfg");
+        Process.Start(new ProcessStartInfo("http://twitter.com/wooferzfg") { UseShellExecute = true });
     }
 
     private void donateButton_Click(object sender, EventArgs e)
     {
-        Process.Start("https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=R3Z2LGPKRNBNJ");
+        Process.Start(new ProcessStartInfo("https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=R3Z2LGPKRNBNJ") { UseShellExecute = true });
     }
 
     private void lblVersion_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
         if (Git.RevisionUri != null)
         {
-            Process.Start(Git.RevisionUri.AbsoluteUri);
+            Process.Start(new ProcessStartInfo(Git.RevisionUri.AbsoluteUri) { UseShellExecute = true });
         }
     }
 }

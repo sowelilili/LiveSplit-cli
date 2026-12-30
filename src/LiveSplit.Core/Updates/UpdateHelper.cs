@@ -19,6 +19,7 @@ public static class UpdateHelper
 
     public static void Update(Form form, Action closeAction, params IUpdateable[] updateables)
     {
+#if !LINUX // The update server only has Windows binaries.
         _ = Task.Run(() =>
         {
             try
@@ -85,6 +86,7 @@ public static class UpdateHelper
                 Log.Error(e);
             }
         });
+#endif
     }
 
     private static Version GetVersionFromGit()

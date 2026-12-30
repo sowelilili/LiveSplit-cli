@@ -2439,7 +2439,7 @@ public partial class RunEditorDialog : Form
         {
             try
             {
-                Process.Start(Run.AutoSplitter.Website);
+                Process.Start(new ProcessStartInfo(Run.AutoSplitter.Website) { UseShellExecute = true });
             }
             catch (Exception ex)
             {

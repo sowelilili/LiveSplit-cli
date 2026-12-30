@@ -9,7 +9,7 @@ public class SpeedrunTV : IRaceViewer
     {
         string raceId = race.Id;
         string url = string.Format("http://speedrun.tv/race:{0}", raceId);
-        Process.Start(url);
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
     public string Name => "Speedrun.tv";

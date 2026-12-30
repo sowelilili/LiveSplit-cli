@@ -99,7 +99,7 @@ public class Bluesky : IRunUploadPlatform
 
         if (!rememberPassword)
         {
-            Process.Start("https://bsky.app/settings/app-passwords");
+            Process.Start(new ProcessStartInfo("https://bsky.app/settings/app-passwords") { UseShellExecute = true });
             DialogResult result = LoginBox.Show(
                 "Bluesky Authentication",
                 "Enter the full name of your Bluesky handle:",

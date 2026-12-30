@@ -673,6 +673,7 @@ public partial class ColorPickerDialog : Form
         }
     }
 
+#if !LINUX
     [DllImport("user32.dll")]
     private static extern IntPtr GetDC(IntPtr hwnd);
 
@@ -693,6 +694,7 @@ public partial class ColorPickerDialog : Form
             (int)(pixel & 0x0000FF00) >> 8,
             (int)(pixel & 0x00FF0000) >> 16);
     }
+#endif
 
     private void btnPickColor_Click(object sender, EventArgs e)
     {
@@ -701,6 +703,15 @@ public partial class ColorPickerDialog : Form
 
     private void btnPickColor_MouseDown(object sender, MouseEventArgs e)
     {
+#if LINUX
+        ScreenColorPicker.Pick(color =>
+        {
+            if (color.HasValue && !IsDisposed)
+            {
+                SelectedColor = color.Value;
+            }
+        });
+#else
         MouseHook.Start();
         bool pick = true;
         Cursor = new Cursor(Resources.ColorpickerCursor.GetHicon());
@@ -728,5 +739,6 @@ public partial class ColorPickerDialog : Form
                     System.Threading.Thread.Sleep(10);
                 }
             }).Start();
+#endif
     }
 }

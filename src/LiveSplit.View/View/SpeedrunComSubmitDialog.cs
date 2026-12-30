@@ -184,7 +184,7 @@ public partial class SpeedrunComSubmitDialog : Form
 
         if (submitted)
         {
-            Process.Start(metadata.Run.WebLink.AbsoluteUri);
+            Process.Start(new ProcessStartInfo(metadata.Run.WebLink.AbsoluteUri) { UseShellExecute = true });
             DialogResult = DialogResult.OK;
             Close();
         }

@@ -166,6 +166,9 @@ public partial class TimerForm : Form
             }
 
             MousePassThroughState = value;
+#if LINUX
+            SetMousePassthrough(value);
+#else
 
             uint prevWindowLong = GetWindowLong(Handle, GWL_EXSTYLE);
             if (value)
@@ -184,11 +187,16 @@ public partial class TimerForm : Form
                 prevWindowLong &= ~WS_EX_TRANSPARENT;
                 SetWindowLong(Handle, GWL_EXSTYLE, prevWindowLong);
             }
+#endif
         }
     }
     private bool MousePassThroughState = false;
 
+#if LINUX
+    private bool IsForegroundWindow => ActiveForm == this;
+#else
     private bool IsForegroundWindow => GetForegroundWindow() == Handle;
+#endif
 
     private void ToggleTransparencySupport()
     {
@@ -211,6 +219,20 @@ public partial class TimerForm : Form
         RefreshWindow();
     }
 
+#if LINUX
+    // The window has an alpha channel, so transparent layouts are painted like any other.
+    private bool RenderLayeredWindow(int resizeAttemptsRemaining = 2, Rectangle? updateBounds = null) => false;
+
+    private void DisableLayeredWindow() { }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        if (!ShouldUseTransparentWindow)
+        {
+            base.OnPaintBackground(e);
+        }
+    }
+#else
     private void EnsureLayeredWindowStyle()
     {
         uint exStyle = GetWindowLong(Handle, GWL_EXSTYLE);
@@ -412,6 +434,7 @@ public partial class TimerForm : Form
         SetWindowLong(Handle, GWL_EXSTYLE, exStyle & ~WS_EX_LAYERED);
         Opacity = Layout.Settings.Opacity;
     }
+#endif
 
     private AppLanguage CurrentLanguage => LanguageResolver.ResolveCurrentCultureLanguage();
     private AppLanguage ConfiguredLanguage => LanguageResolver.Resolve(Settings?.UILanguage);
@@ -420,6 +443,10 @@ public partial class TimerForm : Form
 
     private float? ResizingInitialAspectRatio { get; set; } = null;
 
+#if LINUX
+    private static uint TimeBeginPeriod(uint period) => 0;
+    private static uint TimeEndPeriod(uint period) => 0;
+#else
     [DllImport("user32.dll")]
     private static extern int GetUpdateRgn(IntPtr hWnd, IntPtr hRgn, [MarshalAs(UnmanagedType.Bool)] bool bErase);
 
@@ -440,11 +467,17 @@ public partial class TimerForm : Form
 
     [DllImport("winmm.dll", EntryPoint = "timeEndPeriod")]
     private static extern uint TimeEndPeriod(uint period);
+#endif
 
     public TimerForm(string splitsPath = null, string layoutPath = null, string basePath = "")
     {
         BasePath = basePath;
         InitializeComponent();
+#if LINUX
+        // PaintForm asks for CompositingQuality.GammaCorrected, which here is a property of the whole surface.
+        GammaCorrectedRendering = true;
+        TransparentWindow = true;
+#endif
         Init(splitsPath, layoutPath);
     }
 
@@ -490,7 +523,12 @@ public partial class TimerForm : Form
         Invalidator = new Invalidator(this);
         SetStyle(ControlStyles.SupportsTransparentBackColor, true);
 
+#if LINUX
+        // BasePath is the user's configuration directory; the components are installed with the program.
+        ComponentManager.BasePath = AppContext.BaseDirectory;
+#else
         ComponentManager.BasePath = BasePath;
+#endif
 
         CurrentState = new LiveSplitState(null, this, null, null, null);
 
@@ -499,7 +537,9 @@ public partial class TimerForm : Form
         Model = new DoubleTapPrevention(new TimerModel());
 
         ComponentManager.RaceProviderFactories = ComponentManager.LoadAllFactories<IRaceProviderFactory>();
+#if !LINUX
         ComponentManager.RaceProviderFactories["SRL"] = new SRLFactory();
+#endif
         RunFactory = new StandardFormatsRunFactory();
         RunSaver = new XMLRunSaver();
         LayoutSaver = new XMLLayoutSaver();
@@ -725,12 +765,14 @@ public partial class TimerForm : Form
             raceProvider.RefreshRacesListAsync();
         }
 
+#if !LINUX
         RaceProviderAPI srlRaceProvider = RaceProvider.FirstOrDefault(x => x.ProviderName == "SRL");
         if (srlRaceProvider != null)
         {
             srlRaceProvider.JoinRace = SRL_JoinRace;
             srlRaceProvider.CreateRace = SRL_NewRace;
         }
+#endif
     }
 
     private void SetWindowTitle()
@@ -1032,6 +1074,7 @@ public partial class TimerForm : Form
         item.Text = title.EscapeMenuItemText();
     }
 
+#if !LINUX
     private void SRL_JoinRace(ITimerModel model, string raceId)
     {
         if (ShowSRLRules())
@@ -1072,6 +1115,8 @@ public partial class TimerForm : Form
             TopMost = CurrentState.LayoutSettings.AlwaysOnTop;
         }
     }
+
+#endif
 
     private void TimerForm_SizeChanged(object sender, EventArgs e)
     {
@@ -1989,7 +2034,9 @@ public partial class TimerForm : Form
 
         DrawBackground(g, renderOffset);
 
+#if !LINUX
         if (!isRenderingLayeredWindow && !ShouldUseTransparentWindow)
+#endif
         {
             Opacity = Layout.Settings.Opacity;
         }
@@ -2054,6 +2101,11 @@ public partial class TimerForm : Form
 
             DisableLayeredWindow();
             Region clip = e.Graphics.Clip;
+#if LINUX
+            // Every frame is painted completely.
+            UpdateRegion = new Region(ClientRectangle);
+            clip = UpdateRegion.Clone();
+#endif
             e.Graphics.Clip = new Region();
             PaintForm(e.Graphics, clip);
         }
@@ -2219,7 +2271,7 @@ public partial class TimerForm : Form
     {
         if (!Settings.AgreedToSRLRules)
         {
-            Process.Start(SRLSettings.SRLRulesLink);
+            Process.Start(new ProcessStartInfo(SRLSettings.SRLRulesLink) { UseShellExecute = true });
             DialogResult result = MessageBox.Show(this, T("Please read through the rules of SpeedRunsLive carefully.\r\nDo you agree to these rules?"), T("SpeedRunsLive Rules"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
@@ -2273,6 +2325,10 @@ public partial class TimerForm : Form
             {
                 if (hitBox.Value.Contains(clientPoint))
                 {
+#if LINUX
+                    // Holding shift while grabbing the border keeps the aspect ratio (WM_SIZING on Windows).
+                    SetAspectRatio(ModifierKeys.HasFlag(Keys.Shift) ? (float)Width / Height : 0);
+#endif
                     m.Result = (IntPtr)hitBox.Key;
                     handled = true;
                     break;
@@ -2280,6 +2336,14 @@ public partial class TimerForm : Form
             }
         }
 
+#if LINUX
+        // Windows are moved by the window manager; a program cannot position itself under Wayland.
+        if (!handled && AllowMoving && m.Msg == WM_NCHITTEST)
+        {
+            m.Result = (IntPtr)HT_CAPTION;
+            handled = true;
+        }
+#else
         if (m.Msg == WM_SIZING)
         {
             handled = WmSizingProc(ref m);
@@ -2303,6 +2367,7 @@ public partial class TimerForm : Form
                 Log.Error(ex);
             }
         }
+#endif
 
         if (!handled)
         {
@@ -2317,6 +2382,7 @@ public partial class TimerForm : Form
         }
     }
 
+#if !LINUX
     private bool WmSizingProc(ref Message m)
     {
         const uint WMSZ_TOPLEFT = 4;
@@ -2397,6 +2463,7 @@ public partial class TimerForm : Form
     [DllImport("gdi32.dll", EntryPoint = "DeleteObject")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DeleteObject([In] IntPtr hObject);
+#endif
 
     private void exitToolStripMenuItem_Click(object sender, EventArgs e)
     {
@@ -2653,6 +2720,12 @@ public partial class TimerForm : Form
         }
     }
 
+#if LINUX
+    private string DefaultSaveDirectory => BasePath;
+#else
+    private static string DefaultSaveDirectory => Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+#endif
+
     private bool SaveSplits(bool promptPBMessage, bool suppressPrompts = false)
     {
         string savePath = CurrentState.Run.FilePath;
@@ -2664,7 +2737,7 @@ public partial class TimerForm : Form
                 string defaultFilename = !string.IsNullOrEmpty(CurrentState.Run.GameName) || !string.IsNullOrEmpty(CurrentState.Run.CategoryName)
                     ? string.Join(" - ", new[] { CurrentState.Run.GameName, CurrentState.Run.CategoryName }.Where(s => !string.IsNullOrEmpty(s)))
                     : "Splits";
-                savePath = Path.Combine([Path.GetDirectoryName(Assembly.GetEntryAssembly().Location), $"{defaultFilename}.lss"]);
+                savePath = Path.Combine([DefaultSaveDirectory, $"{defaultFilename}.lss"]);
             }
             else
             {
@@ -2752,7 +2825,7 @@ public partial class TimerForm : Form
         {
             if (suppressPrompts)
             {
-                savePath = Path.Combine([Path.GetDirectoryName(Assembly.GetEntryAssembly().Location), "Layout.lss"]);
+                savePath = Path.Combine([DefaultSaveDirectory, "Layout.lss"]);
             }
             else
             {

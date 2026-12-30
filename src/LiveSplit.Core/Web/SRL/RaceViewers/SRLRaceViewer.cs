@@ -8,7 +8,7 @@ public class SRLRaceViewer : IRaceViewer
     public void ShowRace(IRaceInfo race)
     {
         string url = string.Format("http://speedrunslive.com/race/{0}", race.Id);
-        Process.Start(url);
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
     public string Name => "SpeedRunsLive";

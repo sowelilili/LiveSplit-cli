@@ -17,7 +17,7 @@ public class MultiTwitch : IRaceViewer
         }
 
         builder.Length -= 1;
-        Process.Start(builder.ToString());
+        Process.Start(new ProcessStartInfo(builder.ToString()) { UseShellExecute = true });
     }
 
     public string Name => "MultiTwitch";

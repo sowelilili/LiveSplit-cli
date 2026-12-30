@@ -145,7 +145,7 @@ public partial class LayoutEditorDialog : Form
 
         menuAddComponents.Items.Add(new ToolStripSeparator());
         var downloadMore = new ToolStripMenuItem("Download More...");
-        downloadMore.Click += (s, e) => Process.Start("http://livesplit.org/components/");
+        downloadMore.Click += (s, e) => Process.Start(new ProcessStartInfo("http://livesplit.org/components/") { UseShellExecute = true });
 
         menuAddComponents.Items.Add(downloadMore);
     }

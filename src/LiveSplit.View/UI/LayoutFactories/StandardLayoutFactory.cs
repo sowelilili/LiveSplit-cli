@@ -19,7 +19,12 @@ public class StandardLayoutFactory : ILayoutFactory
 
     public static void CenturyGothicFix(ILayout layout)
     {
+#if LINUX
+        // Fonts keep their name even if they are missing, so look for the font itself.
+        if (!System.Array.Exists(FontFamily.Families, x => x.Name == "Century Gothic"))
+#else
         if (layout.Settings.TimerFont.Name != "Century Gothic")
+#endif
         {
             layout.Settings.TimerFont = new Font("Calibri", layout.Settings.TimerFont.Size, FontStyle.Bold, GraphicsUnit.Pixel);
         }

@@ -338,7 +338,7 @@ public partial class MetadataControl : UserControl
     {
         try
         {
-            Process.Start(Metadata.Run.WebLink.AbsoluteUri);
+            Process.Start(new ProcessStartInfo(Metadata.Run.WebLink.AbsoluteUri) { UseShellExecute = true });
         }
         catch { }
     }
@@ -359,7 +359,7 @@ public partial class MetadataControl : UserControl
     {
         try
         {
-            Process.Start(e.LinkText);
+            Process.Start(new ProcessStartInfo(e.LinkText) { UseShellExecute = true });
         }
         catch { }
     }

@@ -120,7 +120,7 @@ public class Imgur : IRunUploadPlatform
             dynamic result = UploadImage(image, titleBuilder.ToString(), comment);
 
             string url = "http://imgur.com/" + (string)result.data.id;
-            Process.Start(url);
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             Clipboard.SetText(url);
         }
 

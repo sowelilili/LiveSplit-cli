@@ -17,7 +17,7 @@ public class TwitchAccessTokenPrompt
             RedirectUrl,
             "channel:manage:broadcast");
 
-        Process.Start(oauthUrl);
+        Process.Start(new ProcessStartInfo(oauthUrl) { UseShellExecute = true });
 
         string urlWithToken = null;
         System.Windows.Forms.DialogResult result = InputBox.Show("Twitch Authentication", "After completing the OAuth flow and being redirected to a GitHub Pages 404 error page, copy the full URL from the address bar of your browser:", ref urlWithToken);

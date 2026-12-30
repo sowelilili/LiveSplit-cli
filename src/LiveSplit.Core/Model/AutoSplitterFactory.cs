@@ -136,6 +136,10 @@ public class AutoSplitterFactory
 
     public AutoSplitter Create(string game)
     {
+#if LINUX
+        // The published auto splitters are Windows programs. Use the LiveSplit Server instead.
+        return null;
+#else
         Init();
 
         IDictionary<string, AutoSplitter> splitters = AutoSplitters;
@@ -150,6 +154,7 @@ public class AutoSplitterFactory
         }
 
         return null;
+#endif
     }
 
     public AutoSplitter Reconcile(IRun run, string game)
@@ -257,6 +262,9 @@ public class AutoSplitterFactory
 
     private bool ShouldRefreshAutoSplitters()
     {
+#if LINUX
+        return false;
+#else
         try
         {
             return AutoSplitters == null || !File.Exists(AutoSplittersXmlFile)
@@ -267,6 +275,7 @@ public class AutoSplitterFactory
             Log.Error(ex);
             return false;
         }
+#endif
     }
 
     private static XmlDocument LoadAutoSplitters(string path)

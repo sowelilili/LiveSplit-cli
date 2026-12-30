@@ -27,7 +27,7 @@ public partial class RaceProviderManagingDialog : Form
     {
         if (sender is LinkLabel link && !string.IsNullOrEmpty(link.Text))
         {
-            Process.Start($"{link.Text}");
+            Process.Start(new ProcessStartInfo($"{link.Text}") { UseShellExecute = true });
         }
     }
 

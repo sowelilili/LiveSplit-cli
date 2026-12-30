@@ -37,7 +37,7 @@ public class Twitter : IRunUploadPlatform
     {
         ImageToClipboard(screenShotFunction());
         string uri = MakeUri(comment);
-        Process.Start(uri);
+        Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
 
         return true;
     }

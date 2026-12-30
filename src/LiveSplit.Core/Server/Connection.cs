@@ -92,10 +92,20 @@ public class Connection : IConnection, IDisposable
 
     public virtual void Dispose()
     {
+#if !LINUX
+        // Closing the stream below ends the thread too; .NET no longer supports aborting it.
         ReaderThread.Abort();
+#endif
         Stream.Dispose();
         Reader.Dispose();
-        Writer.Dispose();
+        try
+        {
+            Writer.Dispose();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Flushing fails when the client is already gone. Not disposing the writer would do the same later, on the finalizer thread.
+        }
     }
 }
 

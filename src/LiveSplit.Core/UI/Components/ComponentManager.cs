@@ -10,7 +10,7 @@ namespace LiveSplit.UI.Components;
 
 public class ComponentManager
 {
-    public const string PATH_COMPONENTS = "Components\\";
+    public const string PATH_COMPONENTS = "Components/";
     public static string BasePath { get; set; }
     public static IDictionary<string, IComponentFactory> ComponentFactories { get; protected set; }
     public static IDictionary<string, IRaceProviderFactory> RaceProviderFactories { get; set; }
@@ -27,7 +27,11 @@ public class ComponentManager
         }
         else if (!ComponentFactories.ContainsKey(path))
         {
+#if LINUX
+            return new LayoutComponent(path, LinuxComponentFallback.Create(path, state));
+#else
             return null;
+#endif
         }
         else
         {
