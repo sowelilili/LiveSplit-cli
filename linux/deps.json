@@ -1,0 +1,62 @@
+[
+  {
+    "pname": "Codaxy.Xlio",
+    "version": "1.0.1",
+    "hash": "sha256-nEfizgYskJMwulK0LL+tdH/LVczZPXWjByBKEm60yzU="
+  },
+  {
+    "pname": "NLayer",
+    "version": "3.1.1",
+    "hash": "sha256-hbZhyRHZ6FV2j5s6V8WxBOucZiycl2sBeFneKLNNCBk="
+  },
+  {
+    "pname": "NVorbis",
+    "version": "0.10.5",
+    "hash": "sha256-1DKSHcK+KcBiqVyuJH4SlVybcJ/TR4I9Ad/WihbFOHo="
+  },
+  {
+    "pname": "ppy.SDL3-CS",
+    "version": "2026.1217.0",
+    "hash": "sha256-iixn/8BX2EH37El8XXPQmh91lSzfDNZGCZzkTm/bW0c="
+  },
+  {
+    "pname": "SharpZipLib",
+    "version": "1.4.2",
+    "hash": "sha256-/giVqikworG2XKqfN9uLyjUSXr35zBuZ2FX2r8X/WUY="
+  },
+  {
+    "pname": "SkiaSharp",
+    "version": "4.159.0",
+    "hash": "sha256-vtC9Dc9Wc0GboLeHd7GogqBno6eurQ7ZxjlLZj+edwo="
+  },
+  {
+    "pname": "SkiaSharp.NativeAssets.Linux",
+    "version": "4.159.0",
+    "hash": "sha256-oudhN3DC5mFYG5U/KJ4jj5dWrB2pU88INv4dLA2SNBA="
+  },
+  {
+    "pname": "SkiaSharp.NativeAssets.macOS",
+    "version": "4.159.0",
+    "hash": "sha256-LXJs07d0Xw1TrHq9XJATusQyktf94ms2gxArCMIAbo8="
+  },
+  {
+    "pname": "SkiaSharp.NativeAssets.Win32",
+    "version": "4.159.0",
+    "hash": "sha256-oM3zIwr8ysUgDrSpgsnfsgO1mWBuB6MH9VVPmMyHa3Q="
+  },
+  {
+    "pname": "System.Configuration.ConfigurationManager",
+    "version": "10.0.8",
+    "hash": "sha256-6FF/OGPRewqc3lGehKbKvr/hykiChtXcgOvJAt0hg6k="
+  },
+  {
+    "pname": "System.Diagnostics.EventLog",
+    "version": "10.0.8",
+    "hash": "sha256-bOSqKzHaZsJz+gDbWFbaJzY8PqLKywEEBxleFJgUztw="
+  },
+  {
+    "pname": "System.Security.Cryptography.ProtectedData",
+    "version": "10.0.8",
+    "hash": "sha256-GYRQSkRnDWytMIQcoNrAVbJda5nzfbtg1HJuwRZVxH0="
+  }
+]
