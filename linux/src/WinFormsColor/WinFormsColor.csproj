@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/lib/WinForms Color Picker/WinFormsColor</UpstreamSource>
+    <UpstreamExclude>$(RepoRoot)/lib/WinForms Color Picker/WinFormsColor/MouseHook.cs</UpstreamExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+
+  </ItemGroup>
+</Project>

@@ -1,0 +1,38 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CustomFontDialog/CustomFontDialog.csproj" />
+    <Project Path="src/LiveSplit.Core/LiveSplit.Core.csproj" />
+    <Project Path="src/LiveSplit/LiveSplit.csproj" />
+    <Project Path="src/LiveSplit.Platform/LiveSplit.Platform.csproj" />
+    <Project Path="src/LiveSplit.View/LiveSplit.View.csproj" />
+    <Project Path="src/SpeedrunComSharp/SpeedrunComSharp.csproj" />
+    <Project Path="src/UpdateManager/UpdateManager.csproj" />
+    <Project Path="src/WinFormsColor/WinFormsColor.csproj" />
+  </Folder>
+  <Folder Name="/components/">
+    <Project Path="components/LiveSplit.BlankSpace/LiveSplit.BlankSpace.csproj" />
+    <Project Path="components/LiveSplit.ComparisonTime/LiveSplit.ComparisonTime.csproj" />
+    <Project Path="components/LiveSplit.Counter/LiveSplit.Counter.csproj" />
+    <Project Path="components/LiveSplit.CurrentComparison/LiveSplit.CurrentComparison.csproj" />
+    <Project Path="components/LiveSplit.Delta/LiveSplit.Delta.csproj" />
+    <Project Path="components/LiveSplit.DetailedTimer/LiveSplit.DetailedTimer.csproj" />
+    <Project Path="components/LiveSplit.Graph/LiveSplit.Graph.csproj" />
+    <Project Path="components/LiveSplit.HotkeyIndicator/LiveSplit.HotkeyIndicator.csproj" />
+    <Project Path="components/LiveSplit.ManualGameTime/LiveSplit.ManualGameTime.csproj" />
+    <Project Path="components/LiveSplit.PossibleTimeSave/LiveSplit.PossibleTimeSave.csproj" />
+    <Project Path="components/LiveSplit.PreviousSegment/LiveSplit.PreviousSegment.csproj" />
+    <Project Path="components/LiveSplit.RunPrediction/LiveSplit.RunPrediction.csproj" />
+    <Project Path="components/LiveSplit.Sound/LiveSplit.Sound.csproj" />
+    <Project Path="components/LiveSplit.Splits/LiveSplit.Splits.csproj" />
+    <Project Path="components/LiveSplit.Subsplits/LiveSplit.Subsplits.csproj" />
+    <Project Path="components/LiveSplit.SumOfBest/LiveSplit.SumOfBest.csproj" />
+    <Project Path="components/LiveSplit.Text/LiveSplit.Text.csproj" />
+    <Project Path="components/LiveSplit.TheRun/LiveSplit.TheRun.csproj" />
+    <Project Path="components/LiveSplit.Timer/LiveSplit.Timer.csproj" />
+    <Project Path="components/LiveSplit.Title/LiveSplit.Title.csproj" />
+    <Project Path="components/LiveSplit.TotalPlaytime/LiveSplit.TotalPlaytime.csproj" />
+    <Project Path="components/LiveSplit.Video/LiveSplit.Video.csproj" />
+    <Project Path="components/LiveSplit.WorldRecord/LiveSplit.WorldRecord.csproj" />
+  </Folder>
+  <Project Path="tests/LiveSplit.Linux.Tests.csproj" />
+</Solution>

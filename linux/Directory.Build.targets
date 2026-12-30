@@ -1,0 +1,10 @@
+<Project>
+  <!-- Projects that compile sources which live elsewhere in the repository set UpstreamSource to their directory. -->
+  <ItemGroup Condition="'$(UpstreamSource)' != ''">
+    <Compile Include="$(UpstreamSource)/**/*.cs" Exclude="$(UpstreamSource)/**/obj/**;$(UpstreamSource)/**/bin/**;$(UpstreamExclude)" LinkBase="Upstream" />
+    <Compile Include="$(LinuxRoot)shared/*.cs" LinkBase="Shared" />
+    <!-- Embedded as they are; shared/Resources.cs reads them without needing the Windows types they name. -->
+    <EmbeddedResource Include="$(UpstreamSource)/**/*.resx" Exclude="$(UpstreamSource)/**/obj/**" Type="Non-Resx" WithCulture="false" LogicalName="resx/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(UpstreamSource)/**/*.png;$(UpstreamSource)/**/*.ico;$(UpstreamSource)/**/*.lsl;$(UpstreamSource)/**/*.cur;$(UpstreamSource)/**/*.bmp" Exclude="$(UpstreamSource)/**/obj/**" Type="Non-Resx" WithCulture="false" LogicalName="file/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

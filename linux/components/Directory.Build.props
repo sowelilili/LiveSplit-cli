@@ -1,0 +1,12 @@
+<Project>
+  <!-- Every directory here builds the component of the same name from the submodule in /components. -->
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/components/$(MSBuildProjectName)/src/$(MSBuildProjectName)</UpstreamSource>
+    <OutputPath>$(AppOutput)Components/</OutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(LinuxRoot)src/LiveSplit.Platform/LiveSplit.Platform.csproj;$(LinuxRoot)src/LiveSplit.Core/LiveSplit.Core.csproj;$(LinuxRoot)src/UpdateManager/UpdateManager.csproj;$(LinuxRoot)src/CustomFontDialog/CustomFontDialog.csproj;$(LinuxRoot)src/WinFormsColor/WinFormsColor.csproj;$(LinuxRoot)src/SpeedrunComSharp/SpeedrunComSharp.csproj" Private="false" />
+  </ItemGroup>
+</Project>

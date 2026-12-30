@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- System.Drawing and System.Windows.Forms, reimplemented on SkiaSharp (OpenGL) and SDL3. -->
+  <PropertyGroup><RootNamespace>LiveSplit.Platform</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="ppy.SDL3-CS" />
+    <PackageReference Include="NLayer" />
+    <PackageReference Include="NVorbis" />
+  </ItemGroup>
+</Project>

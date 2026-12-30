@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A console program rather than a unit test project: windows have to be driven from the main thread. See linux/test.sh. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LiveSplitLinux.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/LiveSplit/LiveSplit.csproj" />
+    <ProjectReference Include="../src/LiveSplit.View/LiveSplit.View.csproj" />
+    <ProjectReference Include="../src/LiveSplit.Core/LiveSplit.Core.csproj" />
+    <ProjectReference Include="../src/LiveSplit.Platform/LiveSplit.Platform.csproj" />
+  </ItemGroup>
+</Project>

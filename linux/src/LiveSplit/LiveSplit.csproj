@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LiveSplit</RootNamespace>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.View/LiveSplit.View.csproj" />
+    <ProjectReference Include="../LiveSplit.Core/LiveSplit.Core.csproj" />
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(RepoRoot)/src/LiveSplit.Core/Localization/Locales/*.json" Link="Localization/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(LinuxRoot)fonts/*" Link="fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(LinuxRoot)native/liblivesplit_core.so" Link="liblivesplit_core.so" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(RepoRoot)/src/LiveSplit/Licenses.txt" Link="Licenses.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckNative" BeforeTargets="Build" Condition="!Exists('$(LinuxRoot)native/liblivesplit_core.so')">
+    <Error Text="linux/native/liblivesplit_core.so is missing. Run linux/build-livesplit-core.sh first." />
+  </Target>
+</Project>

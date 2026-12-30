@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/lib/CustomFontDialog/CustomFontDialog</UpstreamSource>
+    <UpstreamExclude>$(RepoRoot)/lib/CustomFontDialog/**/Settings.Designer.cs;$(RepoRoot)/lib/CustomFontDialog/**/AssemblyInfo.cs</UpstreamExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+
+  </ItemGroup>
+</Project>

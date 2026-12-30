@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/src/LiveSplit.Core</UpstreamSource>
+    <UpstreamExclude>$(RepoRoot)/src/LiveSplit.Core/Model/Input/HotkeyHook.cs;$(RepoRoot)/src/LiveSplit.Core/Model/Input/KeyboardHook.cs;$(RepoRoot)/src/LiveSplit.Core/Model/Input/LowLevelKeyboardHook.cs;$(RepoRoot)/src/LiveSplit.Core/Options/FiletypeRegistryHelper.cs;$(RepoRoot)/src/LiveSplit.Core/LiveSplitCoreFactory.cs;$(RepoRoot)/src/LiveSplit.Core/Web/CredentialManager.cs;$(RepoRoot)/src/LiveSplit.Core/Web/SRL/SpeedRunsLiveIRC.cs;$(RepoRoot)/src/LiveSplit.Core/Web/SRL/SRLIRC*.cs</UpstreamExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+    <ProjectReference Include="../SpeedrunComSharp/SpeedrunComSharp.csproj" />
+    <ProjectReference Include="../CustomFontDialog/CustomFontDialog.csproj" />
+    <ProjectReference Include="../WinFormsColor/WinFormsColor.csproj" />
+    <ProjectReference Include="../UpdateManager/UpdateManager.csproj" />
+    <PackageReference Include="SharpZipLib" />
+    <PackageReference Include="Codaxy.Xlio" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+  </ItemGroup>
+  <!-- Version information for the about box, normally written by the GitInfo package. -->
+  <Target Name="WriteGitInfo" BeforeTargets="AssignTargetPaths">
+    <MakeDir Directories="$(BaseIntermediateOutputPath)gitinfo" />
+    <!-- LIVESPLIT_REVISION is for builds without a git directory, see linux/package.nix. -->
+    <Exec StandardOutputImportance="low" Command="bash '$(LinuxRoot)write-git-info.sh' '$(BaseIntermediateOutputPath)gitinfo'" />
+    <ItemGroup>
+      <GitInfoText Include="$(BaseIntermediateOutputPath)gitinfo/*.txt" />
+      <EmbeddedResource Include="@(GitInfoText)" Type="Non-Resx" WithCulture="false" LogicalName="file/%(GitInfoText.Filename)%(GitInfoText.Extension)" />
+    </ItemGroup>
+  </Target>
+</Project>

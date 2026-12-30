@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/src/LiveSplit.View</UpstreamSource>
+    <UpstreamExclude>$(RepoRoot)/src/LiveSplit.View/View/SpeedRunsLiveForm*.cs;$(RepoRoot)/src/LiveSplit.View/UI/NewRaceInputBox.cs;$(RepoRoot)/src/LiveSplit.View/Model/DpiAwareness.cs;$(RepoRoot)/src/LiveSplit.View/Model/Win32.cs;$(RepoRoot)/src/LiveSplit.View/Properties/Settings.Designer.cs</UpstreamExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+    <ProjectReference Include="../LiveSplit.Core/LiveSplit.Core.csproj" />
+    <ProjectReference Include="../SpeedrunComSharp/SpeedrunComSharp.csproj" />
+    <ProjectReference Include="../CustomFontDialog/CustomFontDialog.csproj" />
+    <ProjectReference Include="../UpdateManager/UpdateManager.csproj" />
+  </ItemGroup>
+</Project>

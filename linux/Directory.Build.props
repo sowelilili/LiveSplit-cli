@@ -1,0 +1,26 @@
+<Project>
+  <!-- Deliberately does not import the repository root props: those describe the .NET Framework build. -->
+  <PropertyGroup>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</RepoRoot>
+    <LinuxRoot>$(MSBuildThisFileDirectory)</LinuxRoot>
+    <ArtifactsRoot>$(RepoRoot)/artifacts/linux</ArtifactsRoot>
+    <BaseIntermediateOutputPath>$(ArtifactsRoot)/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <AppOutput>$(ArtifactsRoot)/$(Configuration.ToLowerInvariant())/</AppOutput>
+    <OutputPath>$(AppOutput)</OutputPath>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <LangVersion>14</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <TieredPGO>true</TieredPGO>
+    <NoWarn>$(NoWarn);CS0436;CS1690;CS0109;CS0114;CS0108;SYSLIB0014;SYSLIB0011;SYSLIB0050;SYSLIB0051;SYSLIB0003;SYSLIB0001;NU1701;CS0067;CS0649;CS0169;CS0414;CS8632;CA1416;NETSDK1206;CS0618;CS0612;CS0672</NoWarn>
+  </PropertyGroup>
+</Project>

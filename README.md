@@ -10,6 +10,8 @@ LiveSplit is a timer program for speedrunners that is both easy to use and full 
   <img src="https://raw.githubusercontent.com/LiveSplit/LiveSplit.github.io/master/images/livesplittimer.png" alt="LiveSplit"/>
 </p>
 
+A port to Linux lives in [`linux`](linux/README.md).
+
 ## Features
 
 **Speedrun.com Integration:** [Speedrun.com](http://speedrun.com) is fully integrated into LiveSplit. You can browse their leaderboards, download splits, and even submit your own runs directly from LiveSplit. You can also show the World Records for the games you run with the World Record Component.

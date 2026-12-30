@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/lib/SpeedrunComSharp/src/SpeedrunComSharp</UpstreamSource>
+    <UpstreamExclude></UpstreamExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+
+  </ItemGroup>
+</Project>

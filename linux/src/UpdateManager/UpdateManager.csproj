@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UpstreamSource>$(RepoRoot)/src/UpdateManager</UpstreamSource>
+    <UpstreamExclude>$(RepoRoot)/src/UpdateManager/Program.cs;$(RepoRoot)/src/UpdateManager/Updater.cs;$(RepoRoot)/src/UpdateManager/UpdateForm*.cs</UpstreamExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Platform/LiveSplit.Platform.csproj" />
+
+  </ItemGroup>
+</Project>
