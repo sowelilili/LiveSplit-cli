@@ -41,7 +41,14 @@ public class Connection : IConnection, IDisposable
             NewLine = "\n"
         };
 
-        ReaderThread = new Thread(new ThreadStart(ReadCommands));
+        ReaderThread = new Thread(new ThreadStart(ReadCommands)) { IsBackground = true };
+    }
+
+    /// <summary>
+    /// Starts reading commands. Called once the events have their handlers, as a command that arrives before that would be lost.
+    /// </summary>
+    public void Start()
+    {
         ReaderThread.Start();
     }
 

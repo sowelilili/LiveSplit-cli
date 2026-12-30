@@ -144,6 +144,7 @@ public class CommandServer
             connection.MessageReceived += connection_MessageReceived;
             connection.Disconnected += tcpConnection_Disconnected;
             TcpConnections.Add(connection);
+            connection.Start();
 
             Server.BeginAcceptTcpClient(AcceptTcpClient, null);
         }
@@ -159,6 +160,7 @@ public class CommandServer
             connection.MessageReceived += connection_MessageReceived;
             connection.Disconnected += pipeConnection_Disconnected;
             PipeConnections.Add(connection);
+            connection.Start();
 
             WaitingServerPipe = CreateServerPipe();
             WaitingServerPipe.BeginWaitForConnection(AcceptPipeClient, null);
